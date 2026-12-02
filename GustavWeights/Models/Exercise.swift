@@ -80,6 +80,18 @@ extension Exercise {
         usesReps && higherIsBetter
     }
 
+    /// The entry with the highest estimated one-rep max (weight and reps),
+    /// nil when there is no entry yet.
+    var bestOneRepMaxEntry: Weight? {
+        weights.max { OneRepMax.estimate($0) < OneRepMax.estimate($1) }
+    }
+
+    /// The best estimated one-rep max of all entries, 0 without entries.
+    /// Never lower than the PR: a single rep counts as the weight itself.
+    var estimatedOneRepMax: Double {
+        bestOneRepMaxEntry.map { OneRepMax.estimate($0) } ?? 0
+    }
+
     /// Repetitions of the most recent entry that has them,
     /// used to prefill the next entry.
     var lastReps: Int? {

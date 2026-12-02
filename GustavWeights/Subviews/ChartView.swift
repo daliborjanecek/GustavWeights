@@ -189,9 +189,9 @@ struct ChartView: View {
         HStack(alignment: .top) {
             stat("PR", value: exercise.unit.format(exercise.personalRecord))
             stat("PROGRESS", value: progressText(days))
-            if showsEstimate, let last = days.last {
-                // Where the latest training puts you, compare it with the PR.
-                stat("EST. 1RM", value: exercise.unit.format(last.estimatedMax))
+            if showsEstimate {
+                // The same number as 100 % of the slider in the detail.
+                stat("EST. 1RM", value: exercise.unit.format(exercise.estimatedOneRepMax))
             } else {
                 stat("DAYS", value: "\(days.count)")
             }

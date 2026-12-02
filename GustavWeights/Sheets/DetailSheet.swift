@@ -24,15 +24,17 @@ struct DetailSheet: View {
                     ChartView(exercise: exercise)
                 }
                 
-                if exercise.showsOneRepMax && exercise.personalRecord > 0 {
+                if exercise.showsOneRepMax, exercise.estimatedOneRepMax > 0,
+                   let source = exercise.bestOneRepMaxEntry {
                     Section {
-                        PercentOfPRView(personalRecord: exercise.personalRecord,
-                                        unit: exercise.unit)
+                        PercentOfOneRepMaxView(oneRepMax: exercise.estimatedOneRepMax,
+                                               source: source,
+                                               unit: exercise.unit)
                     } header: {
                         sectionHeader("WORKING WEIGHT")
                     } footer: {
                         // Verbatim: "%" in a localized key could be read as a format specifier.
-                        Text(verbatim: "Your PR counts as the weight you can lift once (one-rep max). The reps come from the Brzycki formula: one-rep max = weight × 36 ÷ (37 − reps). Turned around, a weight you can lift 5 times is about 89 % of your max, 8 times about 80 % and 10 times about 75 %. It is most accurate up to about 10 reps, treat higher counts as a rough guide.")
+                        Text(verbatim: "100 % is your estimated one-rep max: the most you could lift once, worked out from the best of all your entries. It uses the Brzycki formula: one-rep max = weight × 36 ÷ (37 − reps). Turned around, a weight you can lift 5 times is about 89 % of your max, 8 times about 80 % and 10 times about 75 %. The estimate can be higher than your PR, which is the heaviest weight you actually logged. It is most accurate up to about 10 reps, treat higher counts as a rough guide.")
                             .font(.sectionFooter)
                             .foregroundStyle(Color.gustavNeutral)
                     }
