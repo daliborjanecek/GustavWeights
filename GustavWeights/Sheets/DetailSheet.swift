@@ -39,6 +39,7 @@ struct DetailSheet: View {
                                 exercise.weights.removeAll { $0 == weight }
                                 context.delete(weight)
                             }
+                            Analytics.weightsDeleted(count: weightsToDelete.count, from: exercise)
                         }
                     } header: {
                         sectionHeader("HISTORY")
@@ -84,6 +85,8 @@ struct DetailSheet: View {
                                 isPresented: $showingDialog,
                                 titleVisibility: .visible) {
                 Button("Yes, delete", role: .destructive) {
+                    // Before deleting, while the entries still exist.
+                    Analytics.exerciseDeleted(exercise)
                     context.delete(exercise)
                     dismiss()
                 }

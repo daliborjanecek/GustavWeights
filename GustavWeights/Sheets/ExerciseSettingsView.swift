@@ -101,6 +101,9 @@ struct ExerciseSettingsView: View {
     @Bindable var exercise: Exercise
 
     @State private var name = ""
+    /// Name when the screen opened. A rename is reported once on leaving,
+    /// not on every keystroke.
+    @State private var originalName: String?
 
     var body: some View {
         Form {
@@ -114,6 +117,21 @@ struct ExerciseSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             name = exercise.name
+            if originalName == nil {
+                originalName = exercise.name
+            }
+        }
+        .onDisappear {
+            if let originalName, exercise.name != originalName {
+                Analytics.settingChanged("name", value: "renamed", hasEntries: !exercise.weights.isEmpty)
+            }
+            originalName = nil
+        }
+        .onChange(of: exercise.unit) { _, unit in
+            Analytics.settingChanged("unit", value: unit, hasEntries: !exercise.weights.isEmpty)
+        }
+        .onChange(of: exercise.higherIsBetter) { _, higherIsBetter in
+            Analytics.settingChanged("higher_is_better", value: higherIsBetter, hasEntries: !exercise.weights.isEmpty)
         }
         .onChange(of: name) {
             // Never store an empty name, the card would be blank.

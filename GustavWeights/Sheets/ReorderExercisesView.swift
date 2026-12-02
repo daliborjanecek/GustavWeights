@@ -48,5 +48,6 @@ struct ReorderExercisesView: View {
         for (index, exercise) in reordered.enumerated() {
             exercise.order = index
         }
+        Analytics.exercisesReordered()
     }
 }

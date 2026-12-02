@@ -27,6 +27,8 @@
 		CF0A11E42F00000000000001 /* ControlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11E32F00000000000001 /* ControlButton.swift */; };
 		CF0A11E62F00000000000001 /* ReorderExercisesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11E52F00000000000001 /* ReorderExercisesView.swift */; };
 		CF0A11EC2F00000000000001 /* ExerciseSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */; };
+		CF0A11F22F00000000000002 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A11F12F00000000000002 /* TelemetryDeck */; };
+		CF0A11F42F00000000000002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11F32F00000000000002 /* Analytics.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +53,7 @@
 		CF0A11E32F00000000000001 /* ControlButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlButton.swift; sourceTree = "<group>"; };
 		CF0A11E52F00000000000001 /* ReorderExercisesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderExercisesView.swift; sourceTree = "<group>"; };
 		CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseSettingsView.swift; sourceTree = "<group>"; };
+		CF0A11F32F00000000000002 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -59,6 +62,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CF002AC72FD6A08C000A1844 /* GustavUICore in Frameworks */,
+				CF0A11F22F00000000000002 /* TelemetryDeck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,6 +104,14 @@
 			path = Subviews;
 			sourceTree = "<group>";
 		};
+		CF0A11F52F00000000000002 /* Managers */ = {
+			isa = PBXGroup;
+			children = (
+				CF0A11F32F00000000000002 /* Analytics.swift */,
+			);
+			path = Managers;
+			sourceTree = "<group>";
+		};
 		CF9240E72B9DD2F7008A968D = {
 			isa = PBXGroup;
 			children = (
@@ -122,6 +134,7 @@
 				CF00F4672BA61F2D0012826C /* Models */,
 				CF00F4682BA61F3F0012826C /* Subviews */,
 				CF00F4662BA61D040012826C /* Sheets */,
+				CF0A11F52F00000000000002 /* Managers */,
 				CFE8593F2BA239E6001C3A09 /* Info.plist */,
 				CF9240F32B9DD2F7008A968D /* GustavWeightsApp.swift */,
 				CF9240F52B9DD2F7008A968D /* ContentView.swift */,
@@ -158,6 +171,7 @@
 			name = GustavWeights;
 			packageProductDependencies = (
 				CF002AC62FD6A08C000A1844 /* GustavUICore */,
+				CF0A11F12F00000000000002 /* TelemetryDeck */,
 			);
 			productName = GustavWeights;
 			productReference = CF9240F02B9DD2F7008A968D /* GustavWeights.app */;
@@ -189,6 +203,7 @@
 			mainGroup = CF9240E72B9DD2F7008A968D;
 			packageReferences = (
 				CF002AC12FD6A08C000A1844 /* XCRemoteSwiftPackageReference "GustavUI" */,
+				CF0A11F02F00000000000002 /* XCRemoteSwiftPackageReference "SwiftSDK" */,
 			);
 			productRefGroup = CF9240F12B9DD2F7008A968D /* Products */;
 			projectDirPath = "";
@@ -233,6 +248,7 @@
 				CF0A11E42F00000000000001 /* ControlButton.swift in Sources */,
 				CF0A11E62F00000000000001 /* ReorderExercisesView.swift in Sources */,
 				CF0A11EC2F00000000000001 /* ExerciseSettingsView.swift in Sources */,
+				CF0A11F42F00000000000002 /* Analytics.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -462,6 +478,14 @@
 				kind = branch;
 			};
 		};
+		CF0A11F02F00000000000002 /* XCRemoteSwiftPackageReference "SwiftSDK" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TelemetryDeck/SwiftSDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -469,6 +493,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CF002AC12FD6A08C000A1844 /* XCRemoteSwiftPackageReference "GustavUI" */;
 			productName = GustavUICore;
+		};
+		CF0A11F12F00000000000002 /* TelemetryDeck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CF0A11F02F00000000000002 /* XCRemoteSwiftPackageReference "SwiftSDK" */;
+			productName = TelemetryDeck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

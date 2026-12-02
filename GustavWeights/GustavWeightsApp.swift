@@ -15,6 +15,7 @@ struct GustavWeightsApp: App {
     init() {
         // Martian fonts and Gustav colors come from the shared GustavUI package.
         GustavDesign.registerFonts()
+        Analytics.initialize()
     }
     
     let container: ModelContainer = {

@@ -13,6 +13,9 @@ struct EditWeightSheet: View {
     let unit: ExerciseUnit
     @Environment(\.dismiss) private var dismiss
     
+    /// Value and date when the screen opened, to report what was edited.
+    @State private var original: (value: Double, date: Date)?
+    
     // Pushed from DetailSheet's NavigationStack, so it has no stack of its own.
     var body: some View {
         Form {
@@ -30,6 +33,18 @@ struct EditWeightSheet: View {
                        displayedComponents: [.date, .hourAndMinute])
         }
         .font(.gustavBody)
+        .onAppear {
+            if original == nil {
+                original = (weight.value, weight.date)
+            }
+        }
+        .onDisappear {
+            guard let original else { return }
+            Analytics.weightEdited(unit: unit,
+                                   valueChanged: weight.value != original.value,
+                                   dateChanged: weight.date != original.date)
+            self.original = nil
+        }
         .navigationTitle("Edit entry")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(content: {
