@@ -16,8 +16,8 @@ struct EditWeightSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
 
-    /// Exercise picked in the Move menu, waiting for confirmation.
-    @State private var moveTarget: Exercise?
+    /// Set to the entry while the exercise picker for moving it is shown.
+    @State private var entryToMove: Weight?
 
     private var unit: ExerciseUnit { exercise.unit }
 
@@ -61,12 +61,8 @@ struct EditWeightSheet: View {
 
             if !otherExercises.isEmpty {
                 Section {
-                    Menu {
-                        ForEach(otherExercises) { target in
-                            Button(target.name) {
-                                moveTarget = target
-                            }
-                        }
+                    Button {
+                        entryToMove = weight
                     } label: {
                         HStack {
                             Text("Move to exercise")
@@ -91,40 +87,80 @@ struct EditWeightSheet: View {
                 }
             }
         })
-        .confirmationDialog(moveTitle,
-                            isPresented: isConfirmingMove,
-                            titleVisibility: .visible,
-                            presenting: moveTarget) { target in
-            Button("Move") {
-                move(to: target)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { target in
-            if target.unit != unit {
-                Text("\(target.name) is in \(target.unit.symbol). The value is not converted.")
-            }
+        .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises) {
+            // The entry is no longer in this exercise's history, go back to it.
+            dismiss()
         }
     }
+}
 
-    private var moveTitle: String {
-        guard let target = moveTarget else { return "" }
-        return String(localized: "Move \(unit.format(weight.value)) to \(target.name)?")
+/// Picker of the exercise to move an entry to, shown while `entry` is not nil.
+/// The entry moves with its date and reps; the PR and chart of both
+/// exercises follow. Used by the swipe action in the history and by Edit entry.
+struct MoveEntryDialog: ViewModifier {
+    @Binding var entry: Weight?
+    /// The exercise the entry is in now.
+    let exercise: Exercise
+    /// All exercises, the current one is left out.
+    let targets: [Exercise]
+    var onMove: () -> Void = {}
+
+    private var otherExercises: [Exercise] {
+        targets.filter { $0 != exercise }
     }
 
-    private var isConfirmingMove: Binding<Bool> {
+    func body(content: Content) -> some View {
+        content
+            .confirmationDialog(title,
+                                isPresented: isPresented,
+                                titleVisibility: .visible,
+                                presenting: entry) { entry in
+                ForEach(otherExercises) { target in
+                    Button(buttonTitle(for: target)) {
+                        move(entry, to: target)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                if otherExercises.contains(where: { $0.unit != exercise.unit }) {
+                    Text("Values are not converted between units.")
+                }
+            }
+    }
+
+    private var title: String {
+        guard let entry else { return "" }
+        return String(localized: "Move \(exercise.format(entry)) to")
+    }
+
+    /// The name, with the unit when it differs, e.g. "Run (s)".
+    private func buttonTitle(for target: Exercise) -> String {
+        target.unit == exercise.unit
+            ? target.name
+            : "\(target.name) (\(target.unit.symbol))"
+    }
+
+    private var isPresented: Binding<Bool> {
         Binding(
-            get: { moveTarget != nil },
-            set: { if !$0 { moveTarget = nil } }
+            get: { entry != nil },
+            set: { if !$0 { entry = nil } }
         )
     }
 
-    /// Moves the entry with its date and reps; the PR and chart of both
-    /// exercises follow. The entry is no longer in this exercise's history,
-    /// so go back to it.
-    private func move(to target: Exercise) {
-        exercise.weights.removeAll { $0 == weight }
-        target.weights.append(weight)
-        moveTarget = nil
-        dismiss()
+    private func move(_ entry: Weight, to target: Exercise) {
+        exercise.weights.removeAll { $0 == entry }
+        target.weights.append(entry)
+        self.entry = nil
+        onMove()
+    }
+}
+
+extension View {
+    /// Shows the exercise picker for moving `entry` while it is not nil.
+    func moveEntryDialog(entry: Binding<Weight?>,
+                         from exercise: Exercise,
+                         targets: [Exercise],
+                         onMove: @escaping () -> Void = {}) -> some View {
+        modifier(MoveEntryDialog(entry: entry, exercise: exercise, targets: targets, onMove: onMove))
     }
 }

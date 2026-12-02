@@ -16,6 +16,9 @@ struct DetailSheet: View {
     @Environment(\.modelContext) var context
     
     @State private var showingDialog = false
+    /// Entry swiped to Move, while the exercise picker is shown.
+    @State private var entryToMove: Weight?
+    @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
     
     var body: some View {
         NavigationStack {
@@ -48,18 +51,28 @@ struct DetailSheet: View {
                             } label: {
                                 historyRow(weight)
                             }
-                        }
-                        .onDelete { indexSet in
-                            let weightsToDelete = indexSet.map { sortedWeights[$0] }
-                            for weight in weightsToDelete {
-                                exercise.weights.removeAll { $0 == weight }
-                                context.delete(weight)
+                            // Custom swipe actions replace the default delete,
+                            // so it is listed here too (first = full swipe).
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    delete(weight)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                if hasOtherExercises {
+                                    Button {
+                                        entryToMove = weight
+                                    } label: {
+                                        Label("Move", systemImage: "arrow.right.circle")
+                                    }
+                                    .tint(Color.gustavNeutral)
+                                }
                             }
                         }
                     } header: {
                         sectionHeader("HISTORY")
                     } footer: {
-                        Text("Tap an entry to edit it or move it to another exercise, swipe left to delete it.")
+                        Text("Tap an entry to edit it, swipe left to delete it or move it to another exercise.")
                             .font(.sectionFooter)
                             .foregroundStyle(Color.gustavNeutral)
                     }
@@ -96,6 +109,7 @@ struct DetailSheet: View {
             })
             .font(.gustavBody)
             .tint(Color.gustavNavigationItemsColor)
+            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises)
             .confirmationDialog("Do you really want to delete the exercise?",
                                 isPresented: $showingDialog,
                                 titleVisibility: .visible) {
@@ -126,16 +140,18 @@ struct DetailSheet: View {
                     .background(Color.gustavPink, in: Capsule())
                     .accessibilityLabel("Personal record")
             }
-            Text(valueText(weight))
+            Text(exercise.format(weight))
                 .font(.bodyNumber)
         }
     }
     
-    /// "100 kg", or "100 kg × 8" when the entry has repetitions.
-    private func valueText(_ weight: Weight) -> String {
-        let value = exercise.unit.format(weight.value)
-        guard exercise.usesReps, let reps = weight.reps else { return value }
-        return "\(value) × \(reps)"
+    private var hasOtherExercises: Bool {
+        exercises.contains { $0 != exercise }
+    }
+    
+    private func delete(_ weight: Weight) {
+        exercise.weights.removeAll { $0 == weight }
+        context.delete(weight)
     }
     
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {

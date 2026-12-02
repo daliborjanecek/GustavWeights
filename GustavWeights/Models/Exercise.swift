@@ -101,6 +101,13 @@ extension Exercise {
             .reps
     }
 
+    /// "100 kg", or "100 kg × 8" when the entry has repetitions.
+    func format(_ entry: Weight) -> String {
+        let value = unit.format(entry.value)
+        guard usesReps, let reps = entry.reps else { return value }
+        return "\(value) × \(reps)"
+    }
+
     /// True when `value` is a better result than `other` for this exercise.
     func isBetter(_ value: Double, than other: Double) -> Bool {
         higherIsBetter ? value > other : value < other
