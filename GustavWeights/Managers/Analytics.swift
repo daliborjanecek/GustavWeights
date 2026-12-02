@@ -63,8 +63,8 @@ enum Analytics {
 
     // MARK: - Setup
 
-    /// Gustav Weights app ID in TelemetryDeck. While it is nil nothing is sent.
-    static let appID: String? = nil
+    /// Gustav Weights app ID in TelemetryDeck.
+    static let appID = "798D51BF-C9C4-44B4-8071-391812B64463"
 
     /// Number of exercises on the main screen, sent with every signal.
     /// Kept up to date by `ContentView`.
@@ -74,10 +74,6 @@ enum Analytics {
 
     /// Call once at launch, before any signal.
     static func initialize() {
-        guard let appID else {
-            #warning("Add the Gustav Weights app ID from TelemetryDeck to Analytics.appID")
-            return
-        }
         let config = TelemetryDeck.Config(appID: appID)
         // State of the app with every signal, so signals can be filtered
         // by it without repeating it in every call.

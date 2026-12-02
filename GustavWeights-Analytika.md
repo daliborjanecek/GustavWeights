@@ -2,7 +2,7 @@
 
 Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `TelemetryDeck/SwiftSDK` (2.11+, produkt `TelemetryDeck`) se inicializuje v `GustavWeightsApp.init()` přes `Analytics.initialize()`. Všechny signály jdou přes `Analytics` (`Managers/Analytics.swift`): názvy jsou v `AnalyticsSignal`, parametry skládají čisté funkce (`weightAddedParameters`, `personalRecordOutcome`, `countBucket`, `daysSinceBucket` …).
 
-**App ID:** `Analytics.appID` je zatím `nil`. Dokud se nedoplní ID aplikace Gustav Weights z TelemetryDeck, nic se neposílá a build ukazuje `#warning`.
+**App ID:** `798D51BF-…` (`Analytics.appID`), organizace `cz.daliborjanecek`.
 
 **Soukromí:** názvy cviků (píše je uživatel) a zapsané hodnoty (váhy, opakování, časy) se nikdy neposílají. Posílá se jen tvar deníku (jednotka, směr, počty ve skupinách) a volby v aplikaci.
 
