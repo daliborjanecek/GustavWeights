@@ -16,6 +16,9 @@ struct DetailSheet: View {
     @Environment(\.modelContext) var context
     
     @State private var showingDialog = false
+    /// Entry swiped to Move, while the exercise picker is shown.
+    @State private var entryToMove: Weight?
+    @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
     
     var body: some View {
         NavigationStack {
@@ -24,26 +27,52 @@ struct DetailSheet: View {
                     ChartView(exercise: exercise)
                 }
                 
+                if exercise.showsOneRepMax, exercise.estimatedOneRepMax > 0,
+                   let source = exercise.bestOneRepMaxEntry {
+                    Section {
+                        PercentOfOneRepMaxView(oneRepMax: exercise.estimatedOneRepMax,
+                                               source: source,
+                                               unit: exercise.unit)
+                    } header: {
+                        sectionHeader("WORKING WEIGHT")
+                    } footer: {
+                        // Verbatim: "%" in a localized key could be read as a format specifier.
+                        Text(verbatim: "100 % is your estimated one-rep max: the most you could lift once, worked out from the best of all your entries. It uses the Brzycki formula: one-rep max = weight × 36 ÷ (37 − reps). Turned around, a weight you can lift 5 times is about 89 % of your max, 8 times about 80 % and 10 times about 75 %. The estimate can be higher than your PR, which is the heaviest weight you actually logged. It is most accurate up to about 10 reps, treat higher counts as a rough guide.")
+                            .font(.sectionFooter)
+                            .foregroundStyle(Color.gustavNeutral)
+                    }
+                }
+                
                 if !exercise.weights.isEmpty {
                     Section {
                         ForEach(sortedWeights) { weight in
                             NavigationLink {
-                                EditWeightSheet(weight: weight, unit: exercise.unit)
+                                EditWeightSheet(weight: weight, exercise: exercise)
                             } label: {
                                 historyRow(weight)
                             }
-                        }
-                        .onDelete { indexSet in
-                            let weightsToDelete = indexSet.map { sortedWeights[$0] }
-                            for weight in weightsToDelete {
-                                exercise.weights.removeAll { $0 == weight }
-                                context.delete(weight)
+                            // Custom swipe actions replace the default delete,
+                            // so it is listed here too (first = full swipe).
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    delete(weight)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                                if hasOtherExercises {
+                                    Button {
+                                        entryToMove = weight
+                                    } label: {
+                                        Label("Move", systemImage: "arrow.right.circle")
+                                    }
+                                    .tint(Color.gustavNeutral)
+                                }
                             }
                         }
                     } header: {
                         sectionHeader("HISTORY")
                     } footer: {
-                        Text("Tap an entry to edit it, swipe left to delete it.")
+                        Text("Tap an entry to edit it, swipe left to delete it or move it to another exercise.")
                             .font(.sectionFooter)
                             .foregroundStyle(Color.gustavNeutral)
                     }
@@ -80,6 +109,7 @@ struct DetailSheet: View {
             })
             .font(.gustavBody)
             .tint(Color.gustavNavigationItemsColor)
+            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises)
             .confirmationDialog("Do you really want to delete the exercise?",
                                 isPresented: $showingDialog,
                                 titleVisibility: .visible) {
@@ -110,9 +140,18 @@ struct DetailSheet: View {
                     .background(Color.gustavPink, in: Capsule())
                     .accessibilityLabel("Personal record")
             }
-            Text(exercise.unit.format(weight.value))
+            Text(exercise.format(weight))
                 .font(.bodyNumber)
         }
+    }
+    
+    private var hasOtherExercises: Bool {
+        exercises.contains { $0 != exercise }
+    }
+    
+    private func delete(_ weight: Weight) {
+        exercise.weights.removeAll { $0 == weight }
+        context.delete(weight)
     }
     
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
