@@ -44,9 +44,7 @@ struct DetailSheet: View {
                     Section {
                         ForEach(sortedWeights) { weight in
                             NavigationLink {
-                                EditWeightSheet(weight: weight,
-                                                unit: exercise.unit,
-                                                showsReps: exercise.usesReps)
+                                EditWeightSheet(weight: weight, exercise: exercise)
                             } label: {
                                 historyRow(weight)
                             }
@@ -61,7 +59,7 @@ struct DetailSheet: View {
                     } header: {
                         sectionHeader("HISTORY")
                     } footer: {
-                        Text("Tap an entry to edit it, swipe left to delete it.")
+                        Text("Tap an entry to edit it or move it to another exercise, swipe left to delete it.")
                             .font(.sectionFooter)
                             .foregroundStyle(Color.gustavNeutral)
                     }
