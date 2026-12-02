@@ -11,6 +11,8 @@ import GustavUICore
 struct EditWeightSheet: View {
     @Bindable var weight: Weight
     let unit: ExerciseUnit
+    /// Shows the repetitions field (the exercise logs reps).
+    var showsReps = false
     @Environment(\.dismiss) private var dismiss
     
     // Pushed from DetailSheet's NavigationStack, so it has no stack of its own.
@@ -22,6 +24,21 @@ struct EditWeightSheet: View {
                     .font(.bodyNumber)
                 Text(unit.symbol)
                     .foregroundStyle(Color.gustavNeutral)
+            }
+            if showsReps {
+                HStack {
+                    TextField("Reps", value: $weight.reps, format: .number)
+                        .keyboardType(.numberPad)
+                        .font(.bodyNumber)
+                    Text("reps")
+                        .foregroundStyle(Color.gustavNeutral)
+                }
+                .onChange(of: weight.reps) {
+                    // Zero or less means no repetitions logged.
+                    if let reps = weight.reps, reps < 1 {
+                        weight.reps = nil
+                    }
+                }
             }
             // Lets you fix the date of an entry or log a session afterwards.
             DatePicker("Date",

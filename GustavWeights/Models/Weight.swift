@@ -12,9 +12,14 @@ import SwiftData
 class Weight {
     var date: Date
     var value: Double
+    /// How many times the weight was lifted, nil when not logged
+    /// (entries from before repetitions existed, or exercises that don't track them).
+    /// Counts as a single repetition in the one-rep max estimate.
+    var reps: Int? = nil
     
-    init(value: Double) {
+    init(value: Double, reps: Int? = nil) {
         self.date = .now
         self.value = value
+        self.reps = reps
     }
 }

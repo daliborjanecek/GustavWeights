@@ -24,11 +24,27 @@ struct DetailSheet: View {
                     ChartView(exercise: exercise)
                 }
                 
+                if exercise.showsOneRepMax && exercise.personalRecord > 0 {
+                    Section {
+                        PercentOfPRView(personalRecord: exercise.personalRecord,
+                                        unit: exercise.unit)
+                    } header: {
+                        sectionHeader("WORKING WEIGHT")
+                    } footer: {
+                        // Verbatim: "%" in a localized key could be read as a format specifier.
+                        Text(verbatim: "Your PR counts as the weight you can lift once (one-rep max). The reps come from the Brzycki formula: one-rep max = weight × 36 ÷ (37 − reps). Turned around, a weight you can lift 5 times is about 89 % of your max, 8 times about 80 % and 10 times about 75 %. It is most accurate up to about 10 reps, treat higher counts as a rough guide.")
+                            .font(.sectionFooter)
+                            .foregroundStyle(Color.gustavNeutral)
+                    }
+                }
+                
                 if !exercise.weights.isEmpty {
                     Section {
                         ForEach(sortedWeights) { weight in
                             NavigationLink {
-                                EditWeightSheet(weight: weight, unit: exercise.unit)
+                                EditWeightSheet(weight: weight,
+                                                unit: exercise.unit,
+                                                showsReps: exercise.usesReps)
                             } label: {
                                 historyRow(weight)
                             }
@@ -110,9 +126,16 @@ struct DetailSheet: View {
                     .background(Color.gustavPink, in: Capsule())
                     .accessibilityLabel("Personal record")
             }
-            Text(exercise.unit.format(weight.value))
+            Text(valueText(weight))
                 .font(.bodyNumber)
         }
+    }
+    
+    /// "100 kg", or "100 kg × 8" when the entry has repetitions.
+    private func valueText(_ weight: Weight) -> String {
+        let value = exercise.unit.format(weight.value)
+        guard exercise.usesReps, let reps = weight.reps else { return value }
+        return "\(value) × \(reps)"
     }
     
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {
