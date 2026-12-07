@@ -96,6 +96,7 @@ struct ContentView: View {
                     }
                     .onChange(of: exercises, initial: true) {
                         syncScrolledExercise()
+                        Analytics.exerciseCount = exercises.count
                     }
                     .scrollTargetBehavior(.viewAligned)
                     .scrollPosition(id: $scrolledExercise)
@@ -105,6 +106,11 @@ struct ContentView: View {
                     .scrollDisabled(isHoldScrubbing)
                     .sensoryFeedback(.impact(weight: .medium), trigger: isHoldScrubbing) { _, isActive in
                         isActive
+                    }
+                    .onChange(of: isHoldScrubbing) { wasActive, isActive in
+                        if wasActive && !isActive {
+                            Analytics.exerciseScrubbed(method: .hold)
+                        }
                     }
                     
                     // ALERTS AND SHEETS
@@ -119,6 +125,9 @@ struct ContentView: View {
             .sheet(isPresented: $isShowingAddExercise) {
                 AddExerciseSheet { exercise in
                     exerciseToScrollTo = exercise
+                    Analytics.exerciseAdded(exercise,
+                                            exerciseCount: exercises.count + 1,
+                                            maxExercises: Self.maxExercises)
                 }
             }
             .font(.bodyNumber)
@@ -184,6 +193,7 @@ struct ContentView: View {
             .onEnded { value in
                 selectExercise(atIndicatorX: value.location.x, width: width)
                 isScrubbingIndicator = false
+                Analytics.exerciseScrubbed(method: .indicator)
             }
     }
     
@@ -240,6 +250,9 @@ struct ContentView: View {
                           accessibilityLabel: "Detail",
                           color: .gustavNeutral) {
                 exerciseToDetail = currentExercise
+                if let currentExercise {
+                    Analytics.detailOpened(currentExercise)
+                }
             }
             .frame(width: 100)
         }

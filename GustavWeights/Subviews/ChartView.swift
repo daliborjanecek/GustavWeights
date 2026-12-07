@@ -159,6 +159,11 @@ struct ChartView: View {
             get: { selectedLabel },
             set: { newLabel in
                 selectedLabel = (newLabel == selectedLabel) ? nil : newLabel
+                if selectedLabel != nil {
+                    let trainingDays = TrainingDay.days(from: exercise.weights).count
+                    Analytics.chartDaySelected(trainingDays: trainingDays,
+                                               isScrollable: trainingDays > visibleDays)
+                }
             }
         )
     }

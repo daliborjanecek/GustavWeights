@@ -109,11 +109,13 @@ struct DetailSheet: View {
             })
             .font(.gustavBody)
             .tint(Color.gustavNavigationItemsColor)
-            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises)
+            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises, source: .history)
             .confirmationDialog("Do you really want to delete the exercise?",
                                 isPresented: $showingDialog,
                                 titleVisibility: .visible) {
                 Button("Yes, delete", role: .destructive) {
+                    // Before deleting, while the entries still exist.
+                    Analytics.exerciseDeleted(exercise)
                     context.delete(exercise)
                     dismiss()
                 }
@@ -152,6 +154,7 @@ struct DetailSheet: View {
     private func delete(_ weight: Weight) {
         exercise.weights.removeAll { $0 == weight }
         context.delete(weight)
+        Analytics.weightsDeleted(count: 1, from: exercise)
     }
     
     private func sectionHeader(_ title: LocalizedStringKey) -> some View {

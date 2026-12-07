@@ -69,6 +69,8 @@ struct AddWeightAlert: ViewModifier {
     private func save(to exercise: Exercise) {
         guard canSave(exercise), let value = value(for: exercise) else { return }
         let reps = exercise.usesReps ? Self.parseReps(repsText) : nil
+        // Before appending, while the PR and the last entry are the old ones.
+        Analytics.weightAdded(to: exercise, value: value, reps: reps)
         exercise.weights.append(Weight(value: value, reps: reps))
     }
     
