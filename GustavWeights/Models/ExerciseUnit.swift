@@ -36,6 +36,12 @@ enum ExerciseUnit: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Kilograms or pounds: the only units where logging
+    /// repetitions next to the value makes sense.
+    var isWeight: Bool {
+        self == .kilograms || self == .pounds
+    }
+
     /// Repetitions are whole numbers, everything else may have decimals.
     var allowsDecimals: Bool {
         self != .reps

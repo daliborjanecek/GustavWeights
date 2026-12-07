@@ -2,7 +2,7 @@
 //  ExerciseSettingsView.swift
 //  GustavWeights
 //
-//  Name, unit and direction of an exercise. The same fields are used
+//  Name, unit, direction and repetitions of an exercise. The same fields are used
 //  when adding a new exercise and when editing one in the detail.
 //
 
@@ -14,6 +14,7 @@ struct ExerciseSettingsFields: View {
     @Binding var name: String
     @Binding var unit: ExerciseUnit
     @Binding var higherIsBetter: Bool
+    @Binding var tracksReps: Bool
     /// True for an existing exercise: changing its unit doesn't convert logged values.
     var hasEntries = false
     /// Puts the cursor into the name field right away (new exercise).
@@ -63,6 +64,18 @@ struct ExerciseSettingsFields: View {
         } footer: {
             sectionFooter("Decides which entry is your PR. Choose Lower is better e.g. for the time of a run.")
         }
+
+        // Repetitions next to a number of reps or a time make no sense.
+        if unit.isWeight {
+            Section {
+                Toggle("Log reps", isOn: $tracksReps)
+                    .tint(Color.gustavPink)
+            } header: {
+                sectionHeader("REPETITIONS")
+            } footer: {
+                sectionFooter("Log how many times you lifted the weight. 3 reps at 100 kg is not the same as 12. Turn it off where only the weight matters.")
+            }
+        }
     }
 
     /// Option row from GustavUI, the selected one is highlighted.
@@ -110,6 +123,7 @@ struct ExerciseSettingsView: View {
             ExerciseSettingsFields(name: $name,
                                    unit: $exercise.unit,
                                    higherIsBetter: $exercise.higherIsBetter,
+                                   tracksReps: $exercise.tracksReps,
                                    hasEntries: !exercise.weights.isEmpty)
         }
         .font(.gustavBody)

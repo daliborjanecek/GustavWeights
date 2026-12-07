@@ -10,7 +10,8 @@ import Charts
 import GustavUICore
 
 /// Progress of one exercise: one bar per training day, running from the
-/// lightest to the heaviest weight logged that day.
+/// lightest to the heaviest weight logged that day. For exercises that log
+/// reps, a thin line connects the estimated one-rep max of each day.
 struct ChartView: View {
     let exercise: Exercise
 
@@ -18,6 +19,7 @@ struct ChartView: View {
     private let visibleDays = 7
     private let barWidth: CGFloat = 20
     private let barColor = Color("AccentColor")
+    private let estimateColor = Color.primary.opacity(0.7)
 
     /// Label of the tapped day, nil when nothing is selected.
     @State private var selectedLabel: String?
@@ -35,6 +37,9 @@ struct ChartView: View {
                     overallSummary(days)
                 }
                 chart(days)
+                if showsEstimate {
+                    estimateLegend
+                }
                 Text(days.count > visibleDays
                      ? "Tap a bar to see the day, swipe to go back in time."
                      : "Tap a bar to see the day.")
@@ -46,10 +51,29 @@ struct ChartView: View {
         }
     }
 
+    /// The estimated line makes sense once some entry has more than one rep;
+    /// with single reps (or none logged) it would just copy the bars.
+    private var showsEstimate: Bool {
+        exercise.showsOneRepMax && exercise.weights.contains { ($0.reps ?? 1) > 1 }
+    }
+
+    private var estimateLegend: some View {
+        HStack(spacing: 8) {
+            Capsule()
+                .fill(estimateColor)
+                .frame(width: 16, height: 1.5)
+            Text("Estimated one-rep max from each day's weight and reps")
+                .font(.sectionFooter)
+                .foregroundStyle(Color.gustavNeutral)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     // MARK: - Chart
 
     private func chart(_ days: [TrainingDay]) -> some View {
-        let domain = yDomain(for: days)
+        let showsEstimate = self.showsEstimate
+        let domain = yDomain(for: days, includesEstimate: showsEstimate)
         let pr = exercise.personalRecord
         let isScrollable = days.count > visibleDays
         // Keeps a day with a single entry visible as a short pill.
@@ -75,6 +99,25 @@ struct ChartView: View {
                     .opacity(selectedLabel == nil || selectedLabel == day.label ? 1 : 0.3)
                     .accessibilityLabel(day.date.formatted(date: .abbreviated, time: .omitted))
                     .accessibilityValue(day.accessibilityValue(unit: exercise.unit))
+            }
+
+            // Thin line over all days, so the trend of the estimate is visible.
+            if showsEstimate {
+                ForEach(days) { day in
+                    LineMark(x: .value("Day", day.label),
+                             y: .value("Estimated one-rep max", day.estimatedMax),
+                             series: .value("Series", "Estimated one-rep max"))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                        .interpolationMethod(.monotone)
+                        .symbol {
+                            Circle()
+                                .fill(estimateColor)
+                                .frame(width: 4, height: 4)
+                        }
+                        .foregroundStyle(estimateColor)
+                        .accessibilityLabel("Estimated one-rep max, \(day.date.formatted(date: .abbreviated, time: .omitted))")
+                        .accessibilityValue(exercise.unit.format(day.estimatedMax))
+                }
             }
         }
         .chartYScale(domain: domain)
@@ -125,11 +168,15 @@ struct ChartView: View {
         )
     }
     
-    /// Y axis range rounded to whole tens around all logged values.
-    private func yDomain(for days: [TrainingDay]) -> ClosedRange<Double> {
+    /// Y axis range rounded to whole tens around all logged values
+    /// (and the estimated line, when it is shown).
+    private func yDomain(for days: [TrainingDay], includesEstimate: Bool = false) -> ClosedRange<Double> {
         guard let minValue = days.map(\.low).min(),
-              let maxValue = days.map(\.top).max() else {
+              var maxValue = days.map(\.top).max() else {
             return 0...100
+        }
+        if includesEstimate, let maxEstimate = days.map(\.estimatedMax).max() {
+            maxValue = max(maxValue, maxEstimate)
         }
         var lower = (minValue / 10).rounded(.down) * 10
         var upper = (maxValue / 10).rounded(.up) * 10
@@ -147,7 +194,12 @@ struct ChartView: View {
         HStack(alignment: .top) {
             stat("PR", value: exercise.unit.format(exercise.personalRecord))
             stat("PROGRESS", value: progressText(days))
-            stat("DAYS", value: "\(days.count)")
+            if showsEstimate {
+                // The same number as 100 % of the slider in the detail.
+                stat("EST. 1RM", value: exercise.unit.format(exercise.estimatedOneRepMax))
+            } else {
+                stat("DAYS", value: "\(days.count)")
+            }
         }
     }
 
@@ -159,7 +211,11 @@ struct ChartView: View {
             HStack(alignment: .top) {
                 stat("TOP", value: exercise.unit.format(day.top))
                 stat("LOWEST", value: exercise.unit.format(day.low))
-                stat("ENTRIES", value: "\(day.entries)")
+                if showsEstimate {
+                    stat("EST. 1RM", value: exercise.unit.format(day.estimatedMax))
+                } else {
+                    stat("ENTRIES", value: "\(day.entries)")
+                }
             }
         }
     }
@@ -216,6 +272,9 @@ struct TrainingDay: Identifiable {
     let low: Double
     let top: Double
     let entries: Int
+    /// The highest estimated one-rep max of the day's entries (weight and reps).
+    /// Without logged reps it equals `top`.
+    let estimatedMax: Double
 
     var id: Date { date }
 
@@ -248,13 +307,15 @@ struct TrainingDay: Identifiable {
             : .dateTime.day().month(.defaultDigits)
 
         return dates.compactMap { date in
-            let values = byDay[date, default: []].map(\.value)
+            let entries = byDay[date, default: []]
+            let values = entries.map(\.value)
             guard let low = values.min(), let top = values.max() else { return nil }
             return TrainingDay(date: date,
                                label: date.formatted(format),
                                low: low,
                                top: top,
-                               entries: values.count)
+                               entries: values.count,
+                               estimatedMax: entries.map { OneRepMax.estimate($0) }.max() ?? top)
         }
     }
 }

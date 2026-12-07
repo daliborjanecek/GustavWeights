@@ -9,7 +9,8 @@ import SwiftUI
 import SwiftData
 import GustavUICore
 
-/// Sheet for a new exercise: its name, unit and whether a higher value is better.
+/// Sheet for a new exercise: its name, unit, whether a higher value is better
+/// and whether entries log repetitions.
 struct AddExerciseSheet: View {
     /// Called with the newly created exercise, so the caller can scroll to it.
     let onAdd: (Exercise) -> Void
@@ -21,6 +22,8 @@ struct AddExerciseSheet: View {
     @State private var name = ""
     @State private var unit: ExerciseUnit = .kilograms
     @State private var higherIsBetter = true
+    /// Off by default, the user turns it on for exercises where reps matter.
+    @State private var tracksReps = false
 
     var body: some View {
         NavigationStack {
@@ -28,6 +31,7 @@ struct AddExerciseSheet: View {
                 ExerciseSettingsFields(name: $name,
                                        unit: $unit,
                                        higherIsBetter: $higherIsBetter,
+                                       tracksReps: $tracksReps,
                                        focusesName: true)
             }
             .font(.gustavBody)
@@ -61,7 +65,8 @@ struct AddExerciseSheet: View {
         let exercise = Exercise(name: trimmedName,
                                 order: nextOrder,
                                 unit: unit,
-                                higherIsBetter: higherIsBetter)
+                                higherIsBetter: higherIsBetter,
+                                tracksReps: tracksReps)
         context.insert(exercise)
         onAdd(exercise)
         dismiss()

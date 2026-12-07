@@ -23,15 +23,20 @@ class Exercise {
     /// `higherIsBetter = true` those exercises became "lower is better",
     /// so their PR turned into the lowest weight ever logged.
     var lowerIsBetter: Bool = false
+    /// True when each entry also logs the number of repetitions.
+    /// Off by default; existing exercises migrate with false too.
+    /// Only used for weight units, see `usesReps`.
+    var tracksReps: Bool = false
     /// Deleting an exercise deletes all of its records too,
     /// so no orphaned `Weight` objects stay in the store.
     @Relationship(deleteRule: .cascade) var weights: [Weight]
 
-    init(name: String, order: Int = 0, unit: ExerciseUnit = .kilograms, higherIsBetter: Bool = true) {
+    init(name: String, order: Int = 0, unit: ExerciseUnit = .kilograms, higherIsBetter: Bool = true, tracksReps: Bool = false) {
         self.name = name
         self.order = order
         self.unitRawValue = unit.rawValue
         self.lowerIsBetter = !higherIsBetter
+        self.tracksReps = tracksReps
         self.weights = []
     }
 }
@@ -59,6 +64,48 @@ extension Exercise {
     var personalRecord: Double {
         let values = weights.map(\.value)
         return (higherIsBetter ? values.max() : values.min()) ?? 0
+    }
+
+    /// True when entries log repetitions next to the weight.
+    /// Repetitions of a reps or time exercise make no sense, so the setting
+    /// is ignored there (and kept, in case the unit is switched back).
+    var usesReps: Bool {
+        tracksReps && unit.isWeight
+    }
+
+    /// True when the one-rep max estimate applies: the slider in the detail
+    /// and the estimated line in the chart. The formula assumes a heavier
+    /// weight is better, so not e.g. for assisted pull-ups.
+    var showsOneRepMax: Bool {
+        usesReps && higherIsBetter
+    }
+
+    /// The entry with the highest estimated one-rep max (weight and reps),
+    /// nil when there is no entry yet.
+    var bestOneRepMaxEntry: Weight? {
+        weights.max { OneRepMax.estimate($0) < OneRepMax.estimate($1) }
+    }
+
+    /// The best estimated one-rep max of all entries, 0 without entries.
+    /// Never lower than the PR: a single rep counts as the weight itself.
+    var estimatedOneRepMax: Double {
+        bestOneRepMaxEntry.map { OneRepMax.estimate($0) } ?? 0
+    }
+
+    /// Repetitions of the most recent entry that has them,
+    /// used to prefill the next entry.
+    var lastReps: Int? {
+        weights
+            .filter { $0.reps != nil }
+            .max { $0.date < $1.date }?
+            .reps
+    }
+
+    /// "100 kg", or "100 kg × 8" when the entry has repetitions.
+    func format(_ entry: Weight) -> String {
+        let value = unit.format(entry.value)
+        guard usesReps, let reps = entry.reps else { return value }
+        return "\(value) × \(reps)"
     }
 
     /// True when `value` is a better result than `other` for this exercise.
