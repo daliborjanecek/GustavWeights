@@ -12,7 +12,7 @@
 //  Privacy: only the shape of the training log and choices in the app are
 //  sent. Exercise names (typed by the user) and logged values are never sent.
 //
-//      Analytics.weightAdded(to: exercise, value: 100)
+//      Analytics.weightAdded(to: exercise, value: 100, reps: 8)
 //
 
 import Foundation
@@ -24,6 +24,7 @@ enum AnalyticsSignal: String {
     case weightAdded = "weight.added"
     case weightEdited = "weight.edited"
     case weightDeleted = "weight.deleted"
+    case weightMoved = "weight.moved"
 
     // Exercises
     case exerciseAdded = "exercise.added"
@@ -49,6 +50,32 @@ enum PersonalRecordOutcome: String {
     case tied
     /// Worse than the PR.
     case none
+}
+
+/// Repetitions of a new entry – `reps` parameter of `weight.added`.
+enum RepsOutcome: String {
+    /// The exercise doesn't log repetitions (setting off, or not a weight unit).
+    case off
+    /// Repetitions were filled in.
+    case logged
+    /// The exercise logs repetitions, but the field was left empty.
+    case skipped
+
+    init(usesReps: Bool, reps: Int?) {
+        if !usesReps {
+            self = .off
+        } else {
+            self = reps == nil ? .skipped : .logged
+        }
+    }
+}
+
+/// Where an entry was moved to another exercise from – `from` of `weight.moved`.
+enum MoveSource: String {
+    /// Swipe action in the history in the detail.
+    case history
+    /// Move to exercise button in Edit entry.
+    case edit
 }
 
 /// How the user switched exercises with a finger held down – `method` of `exercise.scrubbed`.
@@ -95,13 +122,14 @@ enum Analytics {
 
     /// `weight.added`. Call before the new value is appended, so the PR
     /// and the previous entry are still the old ones.
-    static func weightAdded(to exercise: Exercise, value: Double, now: Date = .now) {
+    static func weightAdded(to exercise: Exercise, value: Double, reps: Int?, now: Date = .now) {
         let parameters = weightAddedParameters(
             unit: exercise.unit,
             higherIsBetter: exercise.higherIsBetter,
             existingValues: exercise.weights.map(\.value),
             lastEntryDate: exercise.weights.map(\.date).max(),
             value: value,
+            reps: RepsOutcome(usesReps: exercise.usesReps, reps: reps),
             now: now
         )
         send(.weightAdded, parameters: parameters)
@@ -112,15 +140,17 @@ enum Analytics {
     /// Parameters of `weight.added`.
     ///
     ///     weightAddedParameters(unit: .kilograms, higherIsBetter: true,
-    ///                           existingValues: [80, 90], lastEntryDate: twoDaysAgo, value: 95)
+    ///                           existingValues: [80, 90], lastEntryDate: twoDaysAgo,
+    ///                           value: 95, reps: .logged)
     ///     // ["unit": "kg", "higher_is_better": "true", "pr": "new",
-    ///     //  "entry_count": "3", "days_since_last": "1-3"]
+    ///     //  "entry_count": "3", "days_since_last": "1-3", "reps": "logged"]
     static func weightAddedParameters(
         unit: ExerciseUnit,
         higherIsBetter: Bool,
         existingValues: [Double],
         lastEntryDate: Date?,
         value: Double,
+        reps: RepsOutcome = .off,
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [String: String] {
@@ -129,7 +159,8 @@ enum Analytics {
             "higher_is_better": boolValue(higherIsBetter),
             "pr": personalRecordOutcome(of: value, existing: existingValues, higherIsBetter: higherIsBetter).rawValue,
             "entry_count": countBucket(existingValues.count + 1),
-            "days_since_last": daysSinceBucket(from: lastEntryDate, to: now, calendar: calendar)
+            "days_since_last": daysSinceBucket(from: lastEntryDate, to: now, calendar: calendar),
+            "reps": reps.rawValue
         ]
     }
 
@@ -141,20 +172,25 @@ enum Analytics {
     }
 
     /// `weight.edited` – an entry was changed in the detail.
-    /// Sends nothing when neither the value nor the date changed.
-    static func weightEdited(unit: ExerciseUnit, valueChanged: Bool, dateChanged: Bool) {
-        guard let changed = editedField(valueChanged: valueChanged, dateChanged: dateChanged) else { return }
+    /// Sends nothing when neither the value, the reps nor the date changed.
+    static func weightEdited(unit: ExerciseUnit, valueChanged: Bool, repsChanged: Bool, dateChanged: Bool) {
+        guard let changed = editedFields(valueChanged: valueChanged,
+                                         repsChanged: repsChanged,
+                                         dateChanged: dateChanged) else { return }
         send(.weightEdited, parameters: ["unit": unit.rawValue, "changed": changed])
     }
 
-    /// `value`, `date`, `both`, or nil when nothing changed.
-    static func editedField(valueChanged: Bool, dateChanged: Bool) -> String? {
-        switch (valueChanged, dateChanged) {
-        case (true, true): "both"
-        case (true, false): "value"
-        case (false, true): "date"
-        case (false, false): nil
-        }
+    /// The changed fields joined with `+` in a fixed order, nil when nothing changed.
+    ///
+    ///     editedFields(valueChanged: true, repsChanged: false, dateChanged: true)  // "value+date"
+    ///     editedFields(valueChanged: false, repsChanged: true, dateChanged: false) // "reps"
+    static func editedFields(valueChanged: Bool, repsChanged: Bool, dateChanged: Bool) -> String? {
+        let fields = [
+            valueChanged ? "value" : nil,
+            repsChanged ? "reps" : nil,
+            dateChanged ? "date" : nil
+        ].compactMap { $0 }
+        return fields.isEmpty ? nil : fields.joined(separator: "+")
     }
 
     /// `weight.deleted` – entries removed from the history in the detail.
@@ -167,13 +203,23 @@ enum Analytics {
         ])
     }
 
+    /// `weight.moved` – an entry was moved to another exercise.
+    static func weightMoved(from exercise: Exercise, to target: Exercise, source: MoveSource) {
+        send(.weightMoved, parameters: [
+            "unit": exercise.unit.rawValue,
+            "same_unit": boolValue(exercise.unit == target.unit),
+            "from": source.rawValue
+        ])
+    }
+
     // MARK: - Exercises
 
     /// `exercise.added`. `exerciseCount` includes the new exercise.
-    static func exerciseAdded(unit: ExerciseUnit, higherIsBetter: Bool, exerciseCount: Int, maxExercises: Int) {
+    static func exerciseAdded(_ exercise: Exercise, exerciseCount: Int, maxExercises: Int) {
         send(.exerciseAdded, parameters: [
-            "unit": unit.rawValue,
-            "higher_is_better": boolValue(higherIsBetter),
+            "unit": exercise.unit.rawValue,
+            "higher_is_better": boolValue(exercise.higherIsBetter),
+            "tracks_reps": boolValue(exercise.usesReps),
             "at_limit": boolValue(exerciseCount >= maxExercises)
         ])
     }

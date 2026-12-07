@@ -125,8 +125,7 @@ struct ContentView: View {
             .sheet(isPresented: $isShowingAddExercise) {
                 AddExerciseSheet { exercise in
                     exerciseToScrollTo = exercise
-                    Analytics.exerciseAdded(unit: exercise.unit,
-                                            higherIsBetter: exercise.higherIsBetter,
+                    Analytics.exerciseAdded(exercise,
                                             exerciseCount: exercises.count + 1,
                                             maxExercises: Self.maxExercises)
                 }

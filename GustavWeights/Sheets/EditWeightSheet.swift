@@ -19,8 +19,8 @@ struct EditWeightSheet: View {
     /// Set to the entry while the exercise picker for moving it is shown.
     @State private var entryToMove: Weight?
 
-    /// Value and date when the screen opened, to report what was edited.
-    @State private var original: (value: Double, date: Date)?
+    /// Value, reps and date when the screen opened, to report what was edited.
+    @State private var original: (value: Double, reps: Int?, date: Date)?
 
     private var unit: ExerciseUnit { exercise.unit }
 
@@ -83,13 +83,14 @@ struct EditWeightSheet: View {
         .font(.gustavBody)
         .onAppear {
             if original == nil {
-                original = (weight.value, weight.date)
+                original = (weight.value, weight.reps, weight.date)
             }
         }
         .onDisappear {
             guard let original else { return }
             Analytics.weightEdited(unit: unit,
                                    valueChanged: weight.value != original.value,
+                                   repsChanged: weight.reps != original.reps,
                                    dateChanged: weight.date != original.date)
             self.original = nil
         }
@@ -102,7 +103,7 @@ struct EditWeightSheet: View {
                 }
             }
         })
-        .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises) {
+        .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises, source: .edit) {
             // The entry is no longer in this exercise's history, go back to it.
             dismiss()
         }
@@ -118,6 +119,8 @@ struct MoveEntryDialog: ViewModifier {
     let exercise: Exercise
     /// All exercises, the current one is left out.
     let targets: [Exercise]
+    /// Where the picker was opened from, for analytics.
+    let source: MoveSource
     var onMove: () -> Void = {}
 
     private var otherExercises: [Exercise] {
@@ -165,6 +168,7 @@ struct MoveEntryDialog: ViewModifier {
     private func move(_ entry: Weight, to target: Exercise) {
         exercise.weights.removeAll { $0 == entry }
         target.weights.append(entry)
+        Analytics.weightMoved(from: exercise, to: target, source: source)
         self.entry = nil
         onMove()
     }
@@ -175,7 +179,9 @@ extension View {
     func moveEntryDialog(entry: Binding<Weight?>,
                          from exercise: Exercise,
                          targets: [Exercise],
+                         source: MoveSource,
                          onMove: @escaping () -> Void = {}) -> some View {
-        modifier(MoveEntryDialog(entry: entry, exercise: exercise, targets: targets, onMove: onMove))
+        modifier(MoveEntryDialog(entry: entry, exercise: exercise, targets: targets,
+                                 source: source, onMove: onMove))
     }
 }

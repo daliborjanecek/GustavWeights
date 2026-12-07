@@ -147,6 +147,9 @@ struct ExerciseSettingsView: View {
         .onChange(of: exercise.higherIsBetter) { _, higherIsBetter in
             Analytics.settingChanged("higher_is_better", value: higherIsBetter, hasEntries: !exercise.weights.isEmpty)
         }
+        .onChange(of: exercise.tracksReps) { _, tracksReps in
+            Analytics.settingChanged("tracks_reps", value: tracksReps, hasEntries: !exercise.weights.isEmpty)
+        }
         .onChange(of: name) {
             // Never store an empty name, the card would be blank.
             let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)

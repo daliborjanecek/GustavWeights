@@ -109,7 +109,7 @@ struct DetailSheet: View {
             })
             .font(.gustavBody)
             .tint(Color.gustavNavigationItemsColor)
-            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises)
+            .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises, source: .history)
             .confirmationDialog("Do you really want to delete the exercise?",
                                 isPresented: $showingDialog,
                                 titleVisibility: .visible) {

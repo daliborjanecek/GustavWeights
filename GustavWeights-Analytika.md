@@ -15,15 +15,16 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 
 | Signál | Kdy | Parametry |
 |---|---|---|
-| `weight.added` | Uložení hodnoty v alertu ADD WEIGHT / REPS / TIME | `unit` (`kg` / `lb` / `reps` / `s`), `higher_is_better`, `pr` (`first` = první zápis, `new` = nový rekord, `tied` = vyrovnaný, `none`), `entry_count` (skupina, včetně nového), `days_since_last` (skupina). Navíc `TelemetryDeck.coreFeatureUsed("weight_added")` |
-| `weight.edited` | Odchod z úpravy záznamu, pokud se něco změnilo | `unit`, `changed` (`value` / `date` / `both`) |
-| `weight.deleted` | Smazání záznamů swipem v historii | `unit`, `deleted_count`, `entry_count` (skupina, co zbylo) |
+| `weight.added` | Uložení hodnoty v alertu ADD WEIGHT / REPS / TIME | `unit` (`kg` / `lb` / `reps` / `s`), `higher_is_better`, `pr` (`first` = první zápis, `new` = nový rekord, `tied` = vyrovnaný, `none`), `entry_count` (skupina, včetně nového), `days_since_last` (skupina), `reps` (`off` = cvik opakování nezapisuje, `logged` = vyplněná, `skipped` = pole nechané prázdné). Navíc `TelemetryDeck.coreFeatureUsed("weight_added")` |
+| `weight.edited` | Odchod z úpravy záznamu, pokud se něco změnilo | `unit`, `changed` – změněná pole spojená `+` v pořadí `value`, `reps`, `date` (např. `value`, `reps`, `value+date`) |
+| `weight.deleted` | Smazání záznamu swipem v historii | `unit`, `deleted_count` (vždy `1`), `entry_count` (skupina, co zbylo) |
+| `weight.moved` | Přesun záznamu na jiný cvik | `unit` (původního cviku), `same_unit` (`false` = cílový cvik má jinou jednotku, hodnota se nepřevádí), `from` (`history` = swipe v historii, `edit` = tlačítko v *Edit entry*) |
 
 ## Cviky
 
 | Signál | Kdy | Parametry |
 |---|---|---|
-| `exercise.added` | Přidání cviku | `unit`, `higher_is_better`, `at_limit` (`true` = dosažen limit 12 cviků) |
+| `exercise.added` | Přidání cviku | `unit`, `higher_is_better`, `tracks_reps` (zapisuje opakování, jen u váhových jednotek), `at_limit` (`true` = dosažen limit 12 cviků) |
 | `exercise.deleted` | Smazání cviku v detailu | `unit`, `higher_is_better`, `entry_count`, `training_days` (skupiny) |
 | `exercise.reordered` | Jedno přetažení v *Reorder exercises* | – |
 | `exercise.scrubbed` | Puštění prstu po přepínání cviků | `method` (`indicator` = tap / posun po pruhu nahoře, `hold` = podržení na kartách a posun) |
@@ -34,7 +35,7 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 |---|---|---|
 | `detail.opened` | Otevření detailu (tlačítko s grafem) | `unit`, `entry_count`, `training_days` |
 | `chart.day_selected` | Tap na sloupec v grafu (ne zrušení výběru) | `training_days`, `scrollable` (víc než 7 dní) |
-| `settings.changed` | Změna nastavení cviku | `setting` (`unit`, `higher_is_better`, `name` – hodnota `renamed`, posílá se jednou při odchodu z obrazovky), `value`, `has_entries` |
+| `settings.changed` | Změna nastavení cviku | `setting` (`unit`, `higher_is_better`, `tracks_reps` – přepínač *Log reps*, `name` – hodnota `renamed`, posílá se jednou při odchodu z obrazovky), `value`, `has_entries` |
 
 Nové instalace a aktivní uživatele hlásí TelemetryDeck sám.
 
