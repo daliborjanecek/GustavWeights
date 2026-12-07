@@ -13,6 +13,8 @@ import SwiftData
 /// Presented while `exercise` is not nil.
 struct AddWeightAlert: ViewModifier {
     @Binding var exercise: Exercise?
+    /// Where the alert was opened from, for analytics.
+    var source: AddSource = .main
     
     @State private var text = ""
     @State private var repsText = ""
@@ -70,7 +72,7 @@ struct AddWeightAlert: ViewModifier {
         guard canSave(exercise), let value = value(for: exercise) else { return }
         let reps = exercise.usesReps ? Self.parseReps(repsText) : nil
         // Before appending, while the PR and the last entry are the old ones.
-        Analytics.weightAdded(to: exercise, value: value, reps: reps)
+        Analytics.weightAdded(to: exercise, value: value, reps: reps, source: source)
         exercise.weights.append(Weight(value: value, reps: reps))
     }
     
@@ -96,7 +98,7 @@ struct AddWeightAlert: ViewModifier {
 
 extension View {
     /// Shows the add weight alert while `exercise` is not nil.
-    func addWeightAlert(for exercise: Binding<Exercise?>) -> some View {
-        modifier(AddWeightAlert(exercise: exercise))
+    func addWeightAlert(for exercise: Binding<Exercise?>, source: AddSource = .main) -> some View {
+        modifier(AddWeightAlert(exercise: exercise, source: source))
     }
 }
