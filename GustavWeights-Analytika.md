@@ -35,7 +35,7 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 |---|---|---|
 | `detail.opened` | Otevření detailu (tlačítko s grafem) | `unit`, `entry_count`, `training_days` |
 | `chart.day_selected` | Tap na sloupec v grafu (ne zrušení výběru) | `training_days`, `scrollable` (víc než 7 dní) |
-| `settings.changed` | Změna nastavení cviku | `setting` (`unit`, `higher_is_better`, `tracks_reps` – přepínač *Log reps*, `name` – hodnota `renamed`, posílá se jednou při odchodu z obrazovky), `value`, `has_entries` |
+| `settings.changed` | Změna nastavení cviku | `setting` (`unit`, `higher_is_better`, `tracks_reps` – přepínač *Log reps*, `name` – hodnota `renamed`, posílá se jednou při odchodu z obrazovky, `one_rep_max_method` – metoda odhadu 1RM na obrazovce *One-rep max method*, hodnoty `brzycki`, `epley`, `lander`, `lombardi`, `mayhew`, `oConner`, `wathen`, `nscaTable`), `value`, `has_entries` |
 
 Nové instalace a aktivní uživatele hlásí TelemetryDeck sám.
 

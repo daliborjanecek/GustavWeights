@@ -17,6 +17,8 @@ struct PercentOfOneRepMaxView: View {
     /// The entry the estimate comes from, shown so it is clear where 100 % comes from.
     let source: Weight
     let unit: ExerciseUnit
+    /// The exercise's method, it turns a percentage into reps.
+    let method: OneRepMaxMethod
 
     /// Percentage of the one-rep max, 80 % is a typical working weight for 8 reps.
     @State private var percent = 80.0
@@ -29,7 +31,7 @@ struct PercentOfOneRepMaxView: View {
             HStack(alignment: .top) {
                 stat("OF 1RM", value: fraction.formatted(.percent.precision(.fractionLength(0))))
                 stat("WEIGHT", value: unit.format(oneRepMax * fraction))
-                stat("REPS", value: "~\(OneRepMax.reps(atFraction: fraction))")
+                stat("REPS", value: repsText)
             }
             Slider(value: $percent, in: 50...100, step: 5) {
                 Text("Percentage of estimated one-rep max")
@@ -41,9 +43,17 @@ struct PercentOfOneRepMaxView: View {
             .tint(Color.gustavPink)
             .foregroundStyle(Color.gustavNeutral)
             .sensoryFeedback(.selection, trigger: percent)
-            .accessibilityValue("\(unit.format(oneRepMax * fraction)), about \(OneRepMax.reps(atFraction: fraction)) reps")
+            .accessibilityValue("\(unit.format(oneRepMax * fraction)), about \(method.reps(atFraction: fraction)) reps")
         }
         .padding(.vertical, 8)
+    }
+
+    /// "~8", or "15+" when the weight is lighter than the method covers.
+    private var repsText: String {
+        if method.isBeyondMaxReps(atFraction: fraction) {
+            return "\(method.maxReps)+"
+        }
+        return "~\(method.reps(atFraction: fraction))"
     }
 
     /// What 100 % is and which entry it was estimated from.
@@ -90,7 +100,8 @@ struct PercentOfOneRepMaxView: View {
     List {
         PercentOfOneRepMaxView(oneRepMax: 124.1,
                                source: Weight(value: 100, reps: 8),
-                               unit: .kilograms)
+                               unit: .kilograms,
+                               method: .brzycki)
     }
     .modelContainer(for: Exercise.self, inMemory: true)
 }
