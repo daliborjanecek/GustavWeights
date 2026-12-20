@@ -70,6 +70,14 @@ enum RepsOutcome: String {
     }
 }
 
+/// Where a new entry was added from – `from` of `weight.added`.
+enum AddSource: String {
+    /// ADD WEIGHT / REPS / TIME button or pull to add on the main screen.
+    case main
+    /// Plus button in the detail.
+    case detail
+}
+
 /// Where an entry was moved to another exercise from – `from` of `weight.moved`.
 enum MoveSource: String {
     /// Swipe action in the history in the detail.
@@ -122,7 +130,8 @@ enum Analytics {
 
     /// `weight.added`. Call before the new value is appended, so the PR
     /// and the previous entry are still the old ones.
-    static func weightAdded(to exercise: Exercise, value: Double, reps: Int?, now: Date = .now) {
+    static func weightAdded(to exercise: Exercise, value: Double, reps: Int?,
+                            source: AddSource = .main, now: Date = .now) {
         let parameters = weightAddedParameters(
             unit: exercise.unit,
             higherIsBetter: exercise.higherIsBetter,
@@ -130,6 +139,7 @@ enum Analytics {
             lastEntryDate: exercise.weights.map(\.date).max(),
             value: value,
             reps: RepsOutcome(usesReps: exercise.usesReps, reps: reps),
+            source: source,
             now: now
         )
         send(.weightAdded, parameters: parameters)
@@ -141,9 +151,10 @@ enum Analytics {
     ///
     ///     weightAddedParameters(unit: .kilograms, higherIsBetter: true,
     ///                           existingValues: [80, 90], lastEntryDate: twoDaysAgo,
-    ///                           value: 95, reps: .logged)
+    ///                           value: 95, reps: .logged, source: .detail)
     ///     // ["unit": "kg", "higher_is_better": "true", "pr": "new",
-    ///     //  "entry_count": "3", "days_since_last": "1-3", "reps": "logged"]
+    ///     //  "entry_count": "3", "days_since_last": "1-3", "reps": "logged",
+    ///     //  "from": "detail"]
     static func weightAddedParameters(
         unit: ExerciseUnit,
         higherIsBetter: Bool,
@@ -151,6 +162,7 @@ enum Analytics {
         lastEntryDate: Date?,
         value: Double,
         reps: RepsOutcome = .off,
+        source: AddSource = .main,
         now: Date = .now,
         calendar: Calendar = .current
     ) -> [String: String] {
@@ -160,7 +172,8 @@ enum Analytics {
             "pr": personalRecordOutcome(of: value, existing: existingValues, higherIsBetter: higherIsBetter).rawValue,
             "entry_count": countBucket(existingValues.count + 1),
             "days_since_last": daysSinceBucket(from: lastEntryDate, to: now, calendar: calendar),
-            "reps": reps.rawValue
+            "reps": reps.rawValue,
+            "from": source.rawValue
         ]
     }
 

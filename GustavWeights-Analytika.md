@@ -15,7 +15,7 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 
 | Signál | Kdy | Parametry |
 |---|---|---|
-| `weight.added` | Uložení hodnoty v alertu ADD WEIGHT / REPS / TIME | `unit` (`kg` / `lb` / `reps` / `s`), `higher_is_better`, `pr` (`first` = první zápis, `new` = nový rekord, `tied` = vyrovnaný, `none`), `entry_count` (skupina, včetně nového), `days_since_last` (skupina), `reps` (`off` = cvik opakování nezapisuje, `logged` = vyplněná, `skipped` = pole nechané prázdné). Navíc `TelemetryDeck.coreFeatureUsed("weight_added")` |
+| `weight.added` | Uložení hodnoty v alertu ADD WEIGHT / REPS / TIME | `unit` (`kg` / `lb` / `reps` / `s`), `higher_is_better`, `pr` (`first` = první zápis, `new` = nový rekord, `tied` = vyrovnaný, `none`), `entry_count` (skupina, včetně nového), `days_since_last` (skupina), `reps` (`off` = cvik opakování nezapisuje, `logged` = vyplněná, `skipped` = pole nechané prázdné), `from` (`main` = tlačítko ADD … / pull to add na hlavní obrazovce, `detail` = tlačítko + v detailu). Navíc `TelemetryDeck.coreFeatureUsed("weight_added")` |
 | `weight.edited` | Odchod z úpravy záznamu, pokud se něco změnilo | `unit`, `changed` – změněná pole spojená `+` v pořadí `value`, `reps`, `date` (např. `value`, `reps`, `value+date`) |
 | `weight.deleted` | Smazání záznamu swipem v historii | `unit`, `deleted_count` (vždy `1`), `entry_count` (skupina, co zbylo) |
 | `weight.moved` | Přesun záznamu na jiný cvik | `unit` (původního cviku), `same_unit` (`false` = cílový cvik má jinou jednotku, hodnota se nepřevádí), `from` (`history` = swipe v historii, `edit` = tlačítko v *Edit entry*) |

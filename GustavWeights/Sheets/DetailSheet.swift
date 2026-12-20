@@ -18,6 +18,8 @@ struct DetailSheet: View {
     @State private var showingDialog = false
     /// Entry swiped to Move, while the exercise picker is shown.
     @State private var entryToMove: Weight?
+    /// Set to the exercise to show the add weight alert.
+    @State private var exerciseToAddWeight: Exercise?
     @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
     
     var body: some View {
@@ -101,6 +103,14 @@ struct DetailSheet: View {
             .navigationTitle(exercise.name.uppercased())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(content: {
+                ToolbarItem(placement: .topBarLeading) {
+                    // Same alert as ADD WEIGHT / REPS / TIME on the main screen.
+                    Button {
+                        exerciseToAddWeight = exercise
+                    } label: {
+                        Label(exercise.unit.addTitle, systemImage: "plus")
+                    }
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button("Done") {
                         dismiss()
@@ -109,6 +119,7 @@ struct DetailSheet: View {
             })
             .font(.gustavBody)
             .tint(Color.gustavNavigationItemsColor)
+            .addWeightAlert(for: $exerciseToAddWeight, source: .detail)
             .moveEntryDialog(entry: $entryToMove, from: exercise, targets: exercises, source: .history)
             .confirmationDialog("Do you really want to delete the exercise?",
                                 isPresented: $showingDialog,
