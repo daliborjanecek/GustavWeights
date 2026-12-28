@@ -33,6 +33,9 @@
 		CF0A11EC2F00000000000001 /* ExerciseSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */; };
 		CF0A11F22F00000000000002 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = CF0A11F12F00000000000002 /* TelemetryDeck */; };
 		CF0A11F42F00000000000002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11F32F00000000000002 /* Analytics.swift */; };
+		CF0A12062F00000000000001 /* LogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12052F00000000000001 /* LogFile.swift */; };
+		CF0A12082F00000000000001 /* LogImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12072F00000000000001 /* LogImport.swift */; };
+		CF0A120A2F00000000000001 /* ImportExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12092F00000000000001 /* ImportExportView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -62,6 +65,9 @@
 		CF0A11E52F00000000000001 /* ReorderExercisesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReorderExercisesView.swift; sourceTree = "<group>"; };
 		CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseSettingsView.swift; sourceTree = "<group>"; };
 		CF0A11F32F00000000000002 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
+		CF0A12052F00000000000001 /* LogFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFile.swift; sourceTree = "<group>"; };
+		CF0A12072F00000000000001 /* LogImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogImport.swift; sourceTree = "<group>"; };
+		CF0A12092F00000000000001 /* ImportExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportExportView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +92,7 @@
 				CF0A11E52F00000000000001 /* ReorderExercisesView.swift */,
 				CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */,
 				CF0A12032F00000000000001 /* OneRepMaxMethodView.swift */,
+				CF0A12092F00000000000001 /* ImportExportView.swift */,
 				CFAA18AE2BA5CA0600235E1A /* AddWeightAlert.swift */,
 			);
 			path = Sheets;
@@ -120,6 +127,8 @@
 			isa = PBXGroup;
 			children = (
 				CF0A11F32F00000000000002 /* Analytics.swift */,
+				CF0A12052F00000000000001 /* LogFile.swift */,
+				CF0A12072F00000000000001 /* LogImport.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -265,6 +274,9 @@
 				CF0A11E62F00000000000001 /* ReorderExercisesView.swift in Sources */,
 				CF0A11EC2F00000000000001 /* ExerciseSettingsView.swift in Sources */,
 				CF0A11F42F00000000000002 /* Analytics.swift in Sources */,
+				CF0A12062F00000000000001 /* LogFile.swift in Sources */,
+				CF0A12082F00000000000001 /* LogImport.swift in Sources */,
+				CF0A120A2F00000000000001 /* ImportExportView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

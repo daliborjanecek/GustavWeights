@@ -38,6 +38,10 @@ enum AnalyticsSignal: String {
 
     // Settings
     case settingChanged = "settings.changed"
+
+    // Import and export
+    case logExported = "log.exported"
+    case logImported = "log.imported"
 }
 
 /// What a newly logged value did to the personal record – `pr` parameter of `weight.added`.
@@ -300,6 +304,24 @@ enum Analytics {
         default:
             return "\(value)"
         }
+    }
+
+    // MARK: - Import and export
+
+    /// `log.exported` – the log was saved to a file.
+    static func logExported(entryCount: Int) {
+        send(.logExported, parameters: ["entry_count": countBucket(entryCount)])
+    }
+
+    /// `log.imported` – the user confirmed the import of a file.
+    static func logImported(_ plan: LogImport, invalidRowCount: Int) {
+        send(.logImported, parameters: [
+            "new_entries": countBucket(plan.newEntryCount),
+            "new_exercises": countBucket(plan.newExerciseCount),
+            "duplicates": countBucket(plan.duplicateCount),
+            "invalid_rows": countBucket(invalidRowCount),
+            "over_limit": boolValue(!plan.exercisesOverLimit.isEmpty)
+        ])
     }
 
     // MARK: - Helpers

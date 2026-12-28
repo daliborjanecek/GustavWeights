@@ -17,8 +17,8 @@ class Weight {
     /// Counts as a single repetition in the one-rep max estimate.
     var reps: Int? = nil
     
-    init(value: Double, reps: Int? = nil) {
-        self.date = .now
+    init(value: Double, reps: Int? = nil, date: Date = .now) {
+        self.date = date
         self.value = value
         self.reps = reps
     }

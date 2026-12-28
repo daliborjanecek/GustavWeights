@@ -102,6 +102,11 @@ struct DetailSheet: View {
                     } label: {
                         Text("Reorder exercises")
                     }
+                    NavigationLink {
+                        ImportExportView()
+                    } label: {
+                        Text("Import and export")
+                    }
                     Button(action: {
                         showingDialog = true
                     }, label: {
