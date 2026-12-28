@@ -105,6 +105,21 @@ enum LogFile {
             .joined(separator: "\r\n") + "\r\n"
     }
 
+    /// Name of an exported file without the extension, with the local date.
+    ///
+    ///     filename(exerciseName: nil)      // "Gustav Weights 2026-12-28"
+    ///     filename(exerciseName: "Squat")  // "Gustav Weights Squat 2026-12-28"
+    static func filename(exerciseName: String?, date: Date = .now) -> String {
+        let day = date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+        // Characters that would split the path or break the line.
+        let forbidden = CharacterSet(charactersIn: "/\\:").union(.controlCharacters).union(.newlines)
+        let name = exerciseName?.components(separatedBy: forbidden).joined(separator: "-")
+        // File names are limited to 255 bytes.
+        return ["Gustav Weights", name.map { String($0.prefix(40)) }, day]
+            .compactMap { $0 }
+            .joined(separator: " ")
+    }
+
     /// Dates are stored in the file in whole seconds.
     static func wholeSecond(_ date: Date) -> Date {
         Date(timeIntervalSince1970: date.timeIntervalSince1970.rounded(.down))

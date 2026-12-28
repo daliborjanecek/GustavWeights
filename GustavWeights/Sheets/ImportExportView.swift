@@ -2,7 +2,7 @@
 //  ImportExportView.swift
 //  GustavWeights
 //
-//  Saves the whole log to a CSV file and adds entries from one.
+//  Saves the whole log or one exercise to a CSV file and adds entries from one.
 //  A picked file is only read at first: the screen shows what it would add
 //  and nothing changes until the user confirms. Pushed from the detail.
 //
@@ -13,12 +13,18 @@ import UniformTypeIdentifiers
 import GustavUICore
 
 struct ImportExportView: View {
+    /// The exercise whose detail is open, it can be exported on its own.
+    let exercise: Exercise
+
     @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
     @Environment(\.modelContext) private var context
 
     @State private var isExporting = false
-    /// Put together when Export is tapped.
+    /// Put together when one of the export buttons is tapped.
     @State private var exportedFile: LogDocument?
+    @State private var exportFilename = ""
+    @State private var exportScope = ExportScope.all
+    @State private var exportedEntryCount = 0
     @State private var isPickingFile = false
     /// The picked file, until it is imported or cancelled.
     @State private var pickedFile: LogFile.Contents?
@@ -47,39 +53,40 @@ struct ImportExportView: View {
 
     private var exportSection: some View {
         Section {
-            Button("Export to a file") {
-                message = nil
-                exportedFile = LogDocument(text: LogFile.csv(exercises.map(\.logged)))
-                isExporting = true
+            Button("Export all exercises") {
+                export(exercises, scope: .all)
             }
-            .disabled(exercises.isEmpty)
+            // On one of the two buttons, it serves both.
             .fileExporter(isPresented: $isExporting,
                           document: exportedFile,
                           contentType: .commaSeparatedText,
                           defaultFilename: exportFilename) { result in
                 switch result {
                 case .success:
-                    message = String(localized: "The log was exported.")
-                    Analytics.logExported(entryCount: entryCount)
+                    message = String(localized: "The file was saved.")
+                    Analytics.logExported(exportScope, entryCount: exportedEntryCount)
                 case .failure(let error):
                     message = error.localizedDescription
                 }
             }
+            Button("Export only \(exercise.name)") {
+                export([exercise], scope: .one)
+            }
         } header: {
             sectionHeader("EXPORT")
         } footer: {
-            sectionFooter("Saves all exercises, their settings and entries to a CSV file. Keep it as a backup, open it in Numbers or Excel, or import it on another iPhone.")
+            sectionFooter("Saves the exercises with their settings and entries to a CSV file. Keep it as a backup, open it in Numbers or Excel, or import it on another iPhone.")
         }
     }
 
-    /// "Gustav Weights 2026-12-28", in the local time zone.
-    private var exportFilename: String {
-        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
-        return "Gustav Weights \(day)"
-    }
-
-    private var entryCount: Int {
-        exercises.reduce(0) { $0 + $1.weights.count }
+    /// Puts the file together and opens the system save dialog.
+    private func export(_ exported: [Exercise], scope: ExportScope) {
+        message = nil
+        exportedFile = LogDocument(text: LogFile.csv(exported.map(\.logged)))
+        exportFilename = LogFile.filename(exerciseName: scope == .one ? exercise.name : nil)
+        exportScope = scope
+        exportedEntryCount = exported.reduce(0) { $0 + $1.weights.count }
+        isExporting = true
     }
 
     // MARK: - Import
@@ -280,8 +287,12 @@ extension Exercise {
 }
 
 #Preview {
-    NavigationStack {
-        ImportExportView()
+    let container = try! ModelContainer(for: Exercise.self,
+                                        configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    let exercise = Exercise(name: "Bench press")
+    container.mainContext.insert(exercise)
+    return NavigationStack {
+        ImportExportView(exercise: exercise)
     }
-    .modelContainer(for: Exercise.self, inMemory: true)
+    .modelContainer(container)
 }

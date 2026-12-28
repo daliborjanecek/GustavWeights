@@ -98,6 +98,14 @@ enum ScrubMethod: String {
     case hold
 }
 
+/// What was exported – `scope` of `log.exported`.
+enum ExportScope: String {
+    /// The whole log.
+    case all
+    /// Only the exercise whose detail was open.
+    case one
+}
+
 enum Analytics {
 
     // MARK: - Setup
@@ -308,9 +316,12 @@ enum Analytics {
 
     // MARK: - Import and export
 
-    /// `log.exported` – the log was saved to a file.
-    static func logExported(entryCount: Int) {
-        send(.logExported, parameters: ["entry_count": countBucket(entryCount)])
+    /// `log.exported` – the log or one exercise was saved to a file.
+    static func logExported(_ scope: ExportScope, entryCount: Int) {
+        send(.logExported, parameters: [
+            "scope": scope.rawValue,
+            "entry_count": countBucket(entryCount)
+        ])
     }
 
     /// `log.imported` – the user confirmed the import of a file.

@@ -103,7 +103,7 @@ struct DetailSheet: View {
                         Text("Reorder exercises")
                     }
                     NavigationLink {
-                        ImportExportView()
+                        ImportExportView(exercise: exercise)
                     } label: {
                         Text("Import and export")
                     }

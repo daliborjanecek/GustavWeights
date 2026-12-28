@@ -41,7 +41,7 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 
 | Signál | Kdy | Parametry |
 |---|---|---|
-| `log.exported` | Uložení deníku do souboru (ne zrušení dialogu) | `entry_count` (skupina) |
+| `log.exported` | Uložení do souboru (ne zrušení dialogu) | `scope` (`all` = celý deník, `one` = jen otevřený cvik), `entry_count` (skupina, exportované záznamy) |
 | `log.imported` | Potvrzení importu tlačítkem *Import* | `new_entries`, `new_exercises`, `duplicates` (záznamy, které už v aplikaci byly), `invalid_rows` (skupiny), `over_limit` (`true` = některé cviky se nevešly do limitu 12) |
 
 Nové instalace a aktivní uživatele hlásí TelemetryDeck sám.

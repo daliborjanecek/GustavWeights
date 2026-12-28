@@ -1,6 +1,6 @@
 # Gustav Weights – Import a export
 
-Obrazovka **Import and export** se otevírá z detailu cviku (sekce *Exercise*). Pracuje vždy s celým deníkem, ne jen s otevřeným cvikem.
+Obrazovka **Import and export** se otevírá z detailu cviku (sekce *Exercise*). Exportovat jde celý deník (*Export all exercises*), nebo jen otevřený cvik (*Export only …*, název cviku je i v názvu souboru). Formát je v obou případech stejný. Import vždy načte všechno, co v souboru je, bez ohledu na otevřený cvik.
 
 Kód: `Managers/LogFile.swift` (zápis a čtení CSV), `Managers/LogImport.swift` (co ze souboru je nové), `Sheets/ImportExportView.swift` (obrazovka a uložení do SwiftData). První dva soubory nezávisí na SwiftUI ani SwiftData.
 
