@@ -24,6 +24,8 @@
 		CF0A11EA2F00000000000001 /* ExerciseUnit.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11E92F00000000000001 /* ExerciseUnit.swift */; };
 		CF0A11EE2F00000000000001 /* OneRepMax.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11ED2F00000000000001 /* OneRepMax.swift */; };
 		CF0A11F02F00000000000001 /* PercentOfOneRepMaxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11EF2F00000000000001 /* PercentOfOneRepMaxView.swift */; };
+		CF0A12022F00000000000001 /* OneRepMaxSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12012F00000000000001 /* OneRepMaxSources.swift */; };
+		CF0A12042F00000000000001 /* OneRepMaxMethodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12032F00000000000001 /* OneRepMaxMethodView.swift */; };
 		CFE695182BC129EE002ECD65 /* ExerciseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFE695172BC129EE002ECD65 /* ExerciseView.swift */; };
 		CF0A11E22F00000000000001 /* WeightsDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11E12F00000000000001 /* WeightsDesign.swift */; };
 		CF0A11E42F00000000000001 /* ControlButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A11E32F00000000000001 /* ControlButton.swift */; };
@@ -51,6 +53,8 @@
 		CF0A11E92F00000000000001 /* ExerciseUnit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseUnit.swift; sourceTree = "<group>"; };
 		CF0A11ED2F00000000000001 /* OneRepMax.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMax.swift; sourceTree = "<group>"; };
 		CF0A11EF2F00000000000001 /* PercentOfOneRepMaxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PercentOfOneRepMaxView.swift; sourceTree = "<group>"; };
+		CF0A12012F00000000000001 /* OneRepMaxSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMaxSources.swift; sourceTree = "<group>"; };
+		CF0A12032F00000000000001 /* OneRepMaxMethodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMaxMethodView.swift; sourceTree = "<group>"; };
 		CFE695172BC129EE002ECD65 /* ExerciseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseView.swift; sourceTree = "<group>"; };
 		CFE8593F2BA239E6001C3A09 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CF0A11E12F00000000000001 /* WeightsDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeightsDesign.swift; sourceTree = "<group>"; };
@@ -81,6 +85,7 @@
 				CFAA18B42BA5CF8000235E1A /* DetailSheet.swift */,
 				CF0A11E52F00000000000001 /* ReorderExercisesView.swift */,
 				CF0A11EB2F00000000000001 /* ExerciseSettingsView.swift */,
+				CF0A12032F00000000000001 /* OneRepMaxMethodView.swift */,
 				CFAA18AE2BA5CA0600235E1A /* AddWeightAlert.swift */,
 			);
 			path = Sheets;
@@ -92,6 +97,7 @@
 				CFD9B2B92B9DEEA900EB7062 /* Exercise.swift */,
 				CF0A11E92F00000000000001 /* ExerciseUnit.swift */,
 				CF0A11ED2F00000000000001 /* OneRepMax.swift */,
+				CF0A12012F00000000000001 /* OneRepMaxSources.swift */,
 				CF9241012B9DD44C008A968D /* Weight.swift */,
 			);
 			path = Models;
@@ -244,6 +250,8 @@
 				CF0A11EA2F00000000000001 /* ExerciseUnit.swift in Sources */,
 				CF0A11EE2F00000000000001 /* OneRepMax.swift in Sources */,
 				CF0A11F02F00000000000001 /* PercentOfOneRepMaxView.swift in Sources */,
+				CF0A12022F00000000000001 /* OneRepMaxSources.swift in Sources */,
+				CF0A12042F00000000000001 /* OneRepMaxMethodView.swift in Sources */,
 				CFAA18B52BA5CF8000235E1A /* DetailSheet.swift in Sources */,
 				CFAA18B72BA5CFFC00235E1A /* AddExerciseSheet.swift in Sources */,
 				CF98C4B52BDEB2D700FA4E18 /* ChartView.swift in Sources */,

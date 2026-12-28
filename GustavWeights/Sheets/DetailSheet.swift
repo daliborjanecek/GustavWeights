@@ -34,12 +34,23 @@ struct DetailSheet: View {
                     Section {
                         PercentOfOneRepMaxView(oneRepMax: exercise.estimatedOneRepMax,
                                                source: source,
-                                               unit: exercise.unit)
+                                               unit: exercise.unit,
+                                               method: exercise.oneRepMaxMethod)
+                        NavigationLink {
+                            OneRepMaxMethodView(exercise: exercise)
+                        } label: {
+                            HStack {
+                                Text("Method")
+                                Spacer()
+                                Text(verbatim: exercise.oneRepMaxMethod.name)
+                                    .foregroundStyle(Color.gustavNeutral)
+                            }
+                        }
                     } header: {
                         sectionHeader("WORKING WEIGHT")
                     } footer: {
                         // Verbatim: "%" in a localized key could be read as a format specifier.
-                        Text(verbatim: "100 % is your estimated one-rep max: the most you could lift once, worked out from the best of all your entries. It uses the Brzycki formula: one-rep max = weight × 36 ÷ (37 − reps). Turned around, a weight you can lift 5 times is about 89 % of your max, 8 times about 80 % and 10 times about 75 %. The estimate can be higher than your PR, which is the heaviest weight you actually logged. It is most accurate up to about 10 reps, treat higher counts as a rough guide.")
+                        Text(verbatim: workingWeightFooter)
                             .font(.sectionFooter)
                             .foregroundStyle(Color.gustavNeutral)
                     }
@@ -135,6 +146,15 @@ struct DetailSheet: View {
         }
     }
     
+    /// Explains 100 % of the slider with the exercise's method.
+    private var workingWeightFooter: String {
+        let method = exercise.oneRepMaxMethod
+        let percent = { (reps: Int) in
+            method.fraction(reps: reps).formatted(.percent.precision(.fractionLength(0)))
+        }
+        return "100 % is your estimated one-rep max: the most you could lift once, worked out from the best of all your entries with the \(method.name) method (\(method.formula)). Turned around, a weight you can lift 5 times is about \(percent(5)) of your max, 8 times about \(percent(8)) and 10 times about \(percent(10)). The estimate can be higher than your PR, which is the heaviest weight you actually logged. It is most accurate up to about 10 reps, treat higher counts as a rough guide. Tap Method to pick another one, see the weights for each number of reps and the sources."
+    }
+
     /// Newest entries first.
     private var sortedWeights: [Weight] {
         exercise.weights.sorted { $0.date > $1.date }

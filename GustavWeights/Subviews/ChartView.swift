@@ -25,7 +25,7 @@ struct ChartView: View {
     @State private var selectedLabel: String?
 
     var body: some View {
-        let days = TrainingDay.days(from: exercise.weights)
+        let days = TrainingDay.days(from: exercise.weights, method: exercise.oneRepMaxMethod)
 
         if days.isEmpty {
             emptyState
@@ -295,7 +295,8 @@ struct TrainingDay: Identifiable {
     }
 
     /// Groups records by calendar day, sorted from the oldest day.
-    static func days(from weights: [Weight]) -> [TrainingDay] {
+    /// `method` estimates the one-rep max of each day.
+    static func days(from weights: [Weight], method: OneRepMaxMethod = .defaultMethod) -> [TrainingDay] {
         let calendar = Calendar.current
         let byDay = Dictionary(grouping: weights) { calendar.startOfDay(for: $0.date) }
         let dates = byDay.keys.sorted()
@@ -315,7 +316,7 @@ struct TrainingDay: Identifiable {
                                low: low,
                                top: top,
                                entries: values.count,
-                               estimatedMax: entries.map { OneRepMax.estimate($0) }.max() ?? top)
+                               estimatedMax: entries.map { method.estimate($0) }.max() ?? top)
         }
     }
 }

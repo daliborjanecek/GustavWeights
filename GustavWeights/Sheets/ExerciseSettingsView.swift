@@ -125,6 +125,29 @@ struct ExerciseSettingsView: View {
                                    higherIsBetter: $exercise.higherIsBetter,
                                    tracksReps: $exercise.tracksReps,
                                    hasEntries: !exercise.weights.isEmpty)
+            // Only where the detail shows the estimate: weights with reps, heavier is better.
+            if exercise.showsOneRepMax {
+                Section {
+                    NavigationLink {
+                        OneRepMaxMethodView(exercise: exercise)
+                    } label: {
+                        HStack {
+                            Text("Method")
+                            Spacer()
+                            Text(verbatim: exercise.oneRepMaxMethod.name)
+                                .foregroundStyle(Color.gustavNeutral)
+                        }
+                    }
+                } header: {
+                    Text("ONE-REP MAX")
+                        .font(.sectionHeader)
+                        .foregroundStyle(Color.gustavNeutral)
+                } footer: {
+                    Text("How the most you could lift once is estimated from your weights and reps.")
+                        .font(.sectionFooter)
+                        .foregroundStyle(Color.gustavNeutral)
+                }
+            }
         }
         .font(.gustavBody)
         .navigationTitle("Exercise settings")

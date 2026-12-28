@@ -27,6 +27,10 @@ class Exercise {
     /// Off by default; existing exercises migrate with false too.
     /// Only used for weight units, see `usesReps`.
     var tracksReps: Bool = false
+    /// Raw value of `OneRepMaxMethod`, nil = the default (Brzycki).
+    /// Optional, so exercises created before it existed migrate to nil
+    /// and keep the formula they always had.
+    var oneRepMaxMethodRawValue: String? = nil
     /// Deleting an exercise deletes all of its records too,
     /// so no orphaned `Weight` objects stay in the store.
     @Relationship(deleteRule: .cascade) var weights: [Weight]
@@ -50,6 +54,12 @@ extension Exercise {
     var unit: ExerciseUnit {
         get { ExerciseUnit(rawValue: unitRawValue) ?? .kilograms }
         set { unitRawValue = newValue.rawValue }
+    }
+
+    /// How this exercise estimates the one-rep max.
+    var oneRepMaxMethod: OneRepMaxMethod {
+        get { oneRepMaxMethodRawValue.flatMap(OneRepMaxMethod.init(rawValue:)) ?? .defaultMethod }
+        set { oneRepMaxMethodRawValue = newValue.rawValue }
     }
 
     /// True when a bigger number is a better result (weight, reps),
@@ -83,13 +93,14 @@ extension Exercise {
     /// The entry with the highest estimated one-rep max (weight and reps),
     /// nil when there is no entry yet.
     var bestOneRepMaxEntry: Weight? {
-        weights.max { OneRepMax.estimate($0) < OneRepMax.estimate($1) }
+        let method = oneRepMaxMethod
+        return weights.max { method.estimate($0) < method.estimate($1) }
     }
 
     /// The best estimated one-rep max of all entries, 0 without entries.
     /// Never lower than the PR: a single rep counts as the weight itself.
     var estimatedOneRepMax: Double {
-        bestOneRepMaxEntry.map { OneRepMax.estimate($0) } ?? 0
+        bestOneRepMaxEntry.map { oneRepMaxMethod.estimate($0) } ?? 0
     }
 
     /// Repetitions of the most recent entry that has them,
