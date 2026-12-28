@@ -37,6 +37,13 @@ Stejné řešení jako v Gustav Timeru (sekce 13 jeho dokumentace). SDK `Telemet
 | `chart.day_selected` | Tap na sloupec v grafu (ne zrušení výběru) | `training_days`, `scrollable` (víc než 7 dní) |
 | `settings.changed` | Změna nastavení cviku | `setting` (`unit`, `higher_is_better`, `tracks_reps` – přepínač *Log reps*, `name` – hodnota `renamed`, posílá se jednou při odchodu z obrazovky, `one_rep_max_method` – metoda odhadu 1RM na obrazovce *One-rep max method*, hodnoty `brzycki`, `epley`, `lander`, `lombardi`, `mayhew`, `oConner`, `wathen`, `nscaTable`), `value`, `has_entries` |
 
+## Import a export
+
+| Signál | Kdy | Parametry |
+|---|---|---|
+| `log.exported` | Uložení do souboru (ne zrušení dialogu) | `scope` (`all` = celý deník, `one` = jen otevřený cvik), `format` (`csv`, `pdf`, `text`), `entry_count` (skupina, exportované záznamy) |
+| `log.imported` | Potvrzení importu tlačítkem *Import* | `new_entries`, `new_exercises`, `duplicates` (záznamy, které už v aplikaci byly), `invalid_rows` (skupiny), `over_limit` (`true` = některé cviky se nevešly do limitu 12) |
+
 Nové instalace a aktivní uživatele hlásí TelemetryDeck sám.
 
 > Před vydáním: zásady ochrany soukromí (`docs/pp.html`), texty webu (`GustavWeights-Web-Texty.md` – „No tracking“, „collects no data“) a App Privacy v App Store Connect zatím tvrdí, že aplikace žádná data nesbírá. S TelemetryDeck je potřeba je upravit stejně jako u Gustav Timeru (Product Interaction, Device ID, nepropojené s identitou, bez trackingu). Sběr deklaruje privacy manifest SDK, Xcode ho připojí do reportu sám.
