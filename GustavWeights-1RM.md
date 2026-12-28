@@ -51,7 +51,7 @@ Co z toho plyne:
 - **Brzycki a Lander** jsou skoro totožné přímky (do 10 opakování se liší asi o 1 procentní bod). Nad 10 opakování odhad rychle roste: na 20 opakování je váha jen 47 % maxima.
 - **Epley** dává na 10 opakování přesně totéž co Brzycki, pod 10 vyšší maximum, nad 10 nižší.
 - **Mayhew** dává pro 2–5 opakování nejvyšší maximum ze všech (2 opakování = 90 %), těžká dvojka tak může vypadat jako velký skok.
-- **Lombardi** se zplošťuje: pro 2–3 opakování patří k nejvyšším odhadům, od 10 opakování dává nejnižší (na 20 opakování pořád 74 %).
+- **Lombardi** se zplošťuje: pro 2–3 opakování patří k nejvyšším odhadům, nad 10 opakování dává nejnižší (na 20 opakování pořád 74 %).
 - **O'Conner** je nejopatrnější přímka: od zhruba 5 do 10 opakování dává nejnižší nebo skoro nejnižší odhady. Hodí se, když série v deníku nejsou úplně do selhání.
 - **Wathen** je blízko Epleymu a zůstává rozumný až do 20 opakování.
 - **Tabulka NSCA** není vzorec. 13 a 14 opakování aplikace dopočítává přímkou mezi 12 a 15, víc než 15 bere jako 15.

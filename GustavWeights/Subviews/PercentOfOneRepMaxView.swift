@@ -43,7 +43,7 @@ struct PercentOfOneRepMaxView: View {
             .tint(Color.gustavPink)
             .foregroundStyle(Color.gustavNeutral)
             .sensoryFeedback(.selection, trigger: percent)
-            .accessibilityValue("\(unit.format(oneRepMax * fraction)), about \(method.reps(atFraction: fraction)) reps")
+            .accessibilityValue(accessibilityText)
         }
         .padding(.vertical, 8)
     }
@@ -54,6 +54,15 @@ struct PercentOfOneRepMaxView: View {
             return "\(method.maxReps)+"
         }
         return "~\(method.reps(atFraction: fraction))"
+    }
+
+    /// The weight and reps read by VoiceOver, same limits as `repsText`.
+    private var accessibilityText: String {
+        let weight = unit.format(oneRepMax * fraction)
+        if method.isBeyondMaxReps(atFraction: fraction) {
+            return String(localized: "\(weight), more than \(method.maxReps) reps")
+        }
+        return String(localized: "\(weight), about \(method.reps(atFraction: fraction)) reps")
     }
 
     /// What 100 % is and which entry it was estimated from.

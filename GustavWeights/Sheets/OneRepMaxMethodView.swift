@@ -158,6 +158,8 @@ struct OneRepMaxMethodView: View {
         let weight = exercise.unit.format(exercise.estimatedOneRepMax * fraction)
         // Counts above the method's range get the same share as its last one.
         let isCapped = reps > method.maxReps
+        // VoiceOver reads the "≤" as words.
+        let limit = isCapped ? "at most " : ""
         return HStack {
             Text(verbatim: "\(reps)")
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,7 +173,7 @@ struct OneRepMaxMethodView: View {
         .font(.bodyNumber)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(reps) reps"))
-        .accessibilityValue(Text(verbatim: hasEstimate ? "\(percent), \(weight)" : percent))
+        .accessibilityValue(Text(verbatim: hasEstimate ? "\(limit)\(percent), \(limit)\(weight)" : "\(limit)\(percent)"))
     }
 
     private func sourcesSection(_ title: LocalizedStringKey,

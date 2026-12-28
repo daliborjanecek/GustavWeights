@@ -63,7 +63,7 @@ extension OneRepMaxMethod {
         case .lander:
             "Another straight line, almost the same as Brzycki: up to 10 reps the two differ by about one percentage point, Lander's max is slightly higher. Jeff Lander published it in the NSCA Journal. Like Brzycki it grows fast above 10 reps."
         case .lombardi:
-            "A power curve: the weight times the reps to the power of 0.1. It flattens out, so every extra repetition adds less. For 2–3 reps it gives one of the highest estimates, for 10 reps and more the lowest of all methods (at 20 reps the weight is still 74 % of the max)."
+            "A power curve: the weight times the reps to the power of 0.1. It flattens out, so every extra repetition adds less. For 2–3 reps it gives one of the highest estimates, above 10 reps the lowest of all methods (at 20 reps the weight is still 74 % of the max)."
         case .mayhew:
             "An exponential curve fitted to bench press sets to failure of college men and women. In the comparison by LeSuer et al. it was one of the two most accurate for the bench press. For 2–5 reps it gives the highest max of all methods (2 reps are taken as 90 % of the max), so a heavy double can look like a big jump."
         case .oConner:
