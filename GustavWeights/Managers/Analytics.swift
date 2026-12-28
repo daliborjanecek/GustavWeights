@@ -317,9 +317,10 @@ enum Analytics {
     // MARK: - Import and export
 
     /// `log.exported` – the log or one exercise was saved to a file.
-    static func logExported(_ scope: ExportScope, entryCount: Int) {
+    static func logExported(_ scope: ExportScope, format: ExportFormat, entryCount: Int) {
         send(.logExported, parameters: [
             "scope": scope.rawValue,
+            "format": format.rawValue,
             "entry_count": countBucket(entryCount)
         ])
     }

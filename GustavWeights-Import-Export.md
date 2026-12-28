@@ -1,10 +1,20 @@
 # Gustav Weights – Import a export
 
-Obrazovka **Import and export** se otevírá z detailu cviku (sekce *Exercise*). Exportovat jde celý deník (*Export all exercises*), nebo jen otevřený cvik (*Export only …*, název cviku je i v názvu souboru). Formát je v obou případech stejný. Import vždy načte všechno, co v souboru je, bez ohledu na otevřený cvik.
+Obrazovka **Import and export** se otevírá z detailu cviku (sekce *Exercise*). Exportovat jde celý deník (*Export all exercises*), nebo jen otevřený cvik (*Export only …*, název cviku je i v názvu souboru). Import vždy načte všechno, co v souboru je, bez ohledu na otevřený cvik.
 
 Kód: `Managers/LogFile.swift` (zápis a čtení CSV), `Managers/LogImport.swift` (co ze souboru je nové), `Sheets/ImportExportView.swift` (obrazovka a uložení do SwiftData). První dva soubory nezávisí na SwiftUI ani SwiftData.
 
-## Formát souboru
+## Formáty exportu
+
+| Formát | K čemu | Import zpět |
+|---|---|---|
+| CSV (výchozí) | Záloha, přenos na jiný iPhone, tabulky | ano |
+| PDF | Čtení, tisk, poslání třeba trenérovi. A4, v USA Letter | ne |
+| Text | Poznámky, zprávy | ne |
+
+PDF a text mají stejný obsah (`Managers/LogReport.swift`): u každého cviku PR s datem, odhad 1RM (jen tam, kde ho ukazuje detail) a jeden řádek na tréninkový den od nejnovějšího, se všemi zápisy dne a značkou PR. PDF vzniká z HTML systémovým tiskovým rendererem (`Managers/LogPDF.swift`).
+
+## Formát CSV
 
 CSV v UTF-8, jeden řádek na záznam. Povinné sloupce: `exercise`, `date`, `value`, `unit`. Na pořadí sloupců nezáleží.
 

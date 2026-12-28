@@ -36,6 +36,8 @@
 		CF0A12062F00000000000001 /* LogFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12052F00000000000001 /* LogFile.swift */; };
 		CF0A12082F00000000000001 /* LogImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12072F00000000000001 /* LogImport.swift */; };
 		CF0A120A2F00000000000001 /* ImportExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A12092F00000000000001 /* ImportExportView.swift */; };
+		CF0A120C2F00000000000001 /* LogReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A120B2F00000000000001 /* LogReport.swift */; };
+		CF0A120E2F00000000000001 /* LogPDF.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF0A120D2F00000000000001 /* LogPDF.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -68,6 +70,8 @@
 		CF0A12052F00000000000001 /* LogFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogFile.swift; sourceTree = "<group>"; };
 		CF0A12072F00000000000001 /* LogImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogImport.swift; sourceTree = "<group>"; };
 		CF0A12092F00000000000001 /* ImportExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportExportView.swift; sourceTree = "<group>"; };
+		CF0A120B2F00000000000001 /* LogReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogReport.swift; sourceTree = "<group>"; };
+		CF0A120D2F00000000000001 /* LogPDF.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogPDF.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +133,8 @@
 				CF0A11F32F00000000000002 /* Analytics.swift */,
 				CF0A12052F00000000000001 /* LogFile.swift */,
 				CF0A12072F00000000000001 /* LogImport.swift */,
+				CF0A120D2F00000000000001 /* LogPDF.swift */,
+				CF0A120B2F00000000000001 /* LogReport.swift */,
 			);
 			path = Managers;
 			sourceTree = "<group>";
@@ -276,6 +282,8 @@
 				CF0A11F42F00000000000002 /* Analytics.swift in Sources */,
 				CF0A12062F00000000000001 /* LogFile.swift in Sources */,
 				CF0A12082F00000000000001 /* LogImport.swift in Sources */,
+				CF0A120E2F00000000000001 /* LogPDF.swift in Sources */,
+				CF0A120C2F00000000000001 /* LogReport.swift in Sources */,
 				CF0A120A2F00000000000001 /* ImportExportView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -2,7 +2,8 @@
 //  ImportExportView.swift
 //  GustavWeights
 //
-//  Saves the whole log or one exercise to a CSV file and adds entries from one.
+//  Saves the whole log or one exercise to a file (CSV, PDF or plain text)
+//  and adds entries from a CSV file.
 //  A picked file is only read at first: the screen shows what it would add
 //  and nothing changes until the user confirms. Pushed from the detail.
 //
@@ -19,6 +20,7 @@ struct ImportExportView: View {
     @Query(sort: Exercise.sortOrder) private var exercises: [Exercise]
     @Environment(\.modelContext) private var context
 
+    @State private var format = ExportFormat.csv
     @State private var isExporting = false
     /// Put together when one of the export buttons is tapped.
     @State private var exportedFile: LogDocument?
@@ -53,18 +55,23 @@ struct ImportExportView: View {
 
     private var exportSection: some View {
         Section {
+            Picker("Format", selection: $format) {
+                ForEach(ExportFormat.allCases) { format in
+                    Text(verbatim: format.title).tag(format)
+                }
+            }
             Button("Export all exercises") {
                 export(exercises, scope: .all)
             }
             // On one of the two buttons, it serves both.
             .fileExporter(isPresented: $isExporting,
                           document: exportedFile,
-                          contentType: .commaSeparatedText,
+                          contentType: format.contentType,
                           defaultFilename: exportFilename) { result in
                 switch result {
                 case .success:
                     message = String(localized: "The file was saved.")
-                    Analytics.logExported(exportScope, entryCount: exportedEntryCount)
+                    Analytics.logExported(exportScope, format: format, entryCount: exportedEntryCount)
                 case .failure(let error):
                     message = error.localizedDescription
                 }
@@ -75,14 +82,15 @@ struct ImportExportView: View {
         } header: {
             sectionHeader("EXPORT")
         } footer: {
-            sectionFooter("Saves the exercises with their settings and entries to a CSV file. Keep it as a backup, open it in Numbers or Excel, or import it on another iPhone.")
+            sectionFooter(format.explanation)
         }
     }
 
     /// Puts the file together and opens the system save dialog.
+    @MainActor
     private func export(_ exported: [Exercise], scope: ExportScope) {
         message = nil
-        exportedFile = LogDocument(text: LogFile.csv(exported.map(\.logged)))
+        exportedFile = LogDocument(data: format.data(exported.map(\.logged)))
         exportFilename = LogFile.filename(exerciseName: scope == .one ? exercise.name : nil)
         exportScope = scope
         exportedEntryCount = exported.reduce(0) { $0 + $1.weights.count }
@@ -105,7 +113,7 @@ struct ImportExportView: View {
         } header: {
             sectionHeader("IMPORT")
         } footer: {
-            sectionFooter("Adds entries from an exported file. Nothing in the app is deleted or overwritten, and entries you already have are skipped.")
+            sectionFooter("Adds entries from an exported CSV file. Nothing in the app is deleted or overwritten, and entries you already have are skipped.")
         }
     }
 
@@ -252,25 +260,70 @@ struct ImportExportView: View {
     }
 }
 
-/// The exported CSV for the system save dialog.
+/// Format of an exported file.
+enum ExportFormat: String, CaseIterable, Identifiable {
+    /// Complete, the only one that can be imported back.
+    case csv
+    /// For reading, printing and sharing.
+    case pdf
+    /// For notes and messages.
+    case text
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .csv: "CSV"
+        case .pdf: "PDF"
+        case .text: String(localized: "Text")
+        }
+    }
+
+    var explanation: LocalizedStringKey {
+        switch self {
+        case .csv: "A table with all entries and settings. Keep it as a backup, open it in Numbers or Excel, or import it on another iPhone."
+        case .pdf: "Your training days with the PR and estimated max of each exercise, to read, print or share. It can't be imported back, use CSV for a backup."
+        case .text: "Your training days as plain text, e.g. for a note or a message. It can't be imported back, use CSV for a backup."
+        }
+    }
+
+    var contentType: UTType {
+        switch self {
+        case .csv: .commaSeparatedText
+        case .pdf: .pdf
+        case .text: .plainText
+        }
+    }
+
+    @MainActor
+    func data(_ exercises: [LoggedExercise]) -> Data {
+        switch self {
+        case .csv: Data(LogFile.csv(exercises).utf8)
+        case .pdf: LogPDF.data(html: LogReport(exercises).html)
+        case .text: Data(LogReport(exercises).text.utf8)
+        }
+    }
+}
+
+/// The exported file for the system save dialog.
 struct LogDocument: FileDocument {
-    static let readableContentTypes: [UTType] = [.commaSeparatedText]
+    static let readableContentTypes: [UTType] = ExportFormat.allCases.map(\.contentType)
 
-    let text: String
+    let data: Data
 
-    init(text: String) {
-        self.text = text
+    init(data: Data) {
+        self.data = data
     }
 
     init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
-        text = String(decoding: data, as: UTF8.self)
+        self.data = data
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: Data(text.utf8))
+        FileWrapper(regularFileWithContents: data)
     }
 }
 
